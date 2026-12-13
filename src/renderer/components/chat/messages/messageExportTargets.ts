@@ -3,14 +3,16 @@ import { DEBLOAT } from '@shared/debloat'
 
 import type { MessageListActions, MessageMenuExportOptions } from './types'
 
-export const messageExportTargets: {
+type MessageExportTargetEntry = {
   target: MessageExportTarget
   option: keyof MessageMenuExportOptions
   labelKey: string
   group: 'file' | 'external'
   commandId: string
   action: keyof MessageListActions
-}[] = [
+}
+
+const allMessageExportTargets: MessageExportTargetEntry[] = [
   {
     target: 'markdown',
     option: 'markdown',
@@ -75,4 +77,8 @@ export const messageExportTargets: {
     commandId: 'message.exportSiyuan',
     action: 'exportToSiyuan'
   }
-].filter((item) => !(DEBLOAT.DISABLE_YUQUE && item.target === 'yuque'))
+]
+
+export const messageExportTargets: MessageExportTargetEntry[] = allMessageExportTargets.filter(
+  (item) => !(DEBLOAT.DISABLE_YUQUE && item.target === 'yuque')
+)
