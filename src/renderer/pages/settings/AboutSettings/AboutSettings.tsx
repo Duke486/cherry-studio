@@ -8,7 +8,6 @@ import {
   Github,
   Globe,
   type LucideIcon,
-  MessageSquareText,
   Rss
 } from 'lucide-react'
 import type { FC } from 'react'
@@ -28,7 +27,6 @@ import {
 import { usePreference } from '@data/hooks/usePreference'
 import AppLogo from '@renderer/assets/images/logo.png'
 import { DoctorPopup } from '@renderer/components/doctor'
-import FeedbackDialog from '@renderer/components/feedback/FeedbackDialog'
 import LogoAvatar from '@renderer/components/icons/LogoAvatar'
 import {
   SettingDivider,
@@ -63,7 +61,6 @@ const AboutSettings: FC = () => {
 
   const [version, setVersion] = useState('')
   const [isPortable, setIsPortable] = useState(false)
-  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const updateNotesId = useId()
   const { t } = useTranslation()
   const { theme } = useTheme()
@@ -354,19 +351,7 @@ const AboutSettings: FC = () => {
             onAction={() => onOpenWebsite('https://github.com/CherryHQ/cherry-studio')}
           />
           <AboutLinkRow icon={Building2} title={t('settings.about.enterprise.title')} onAction={showEnterprise} />
-          {!DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK && (
-            <AboutActionRow
-              icon={MessageSquareText}
-              title={t('settings.about.feedback.title')}
-              actionLabel={t('settings.about.feedback.button')}
-              onAction={() => setFeedbackOpen(true)}
-            />
-          )}
         </SettingGroup>
-      )}
-
-      {!DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK && (
-        <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} settingsLayout />
       )}
     </SettingsContentColumn>
   )
@@ -396,39 +381,6 @@ function AboutLinkRow({
         </span>
         <EndIcon aria-hidden="true" className="lucide-custom size-4 text-muted-foreground" />
       </Button>
-      <SettingDivider className={settingsFlatDividerClassName} />
-    </>
-  )
-}
-
-function AboutActionRow({
-  actionLabel,
-  icon: Icon,
-  onAction,
-  title
-}: {
-  actionLabel: string
-  icon: LucideIcon
-  onAction: () => void | Promise<void>
-  title: string
-}) {
-  const titleId = useId()
-  return (
-    <>
-      <SettingRow>
-        <SettingRowTitle id={titleId} className="gap-2.5">
-          <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
-          {title}
-        </SettingRowTitle>
-        <Button
-          size="sm"
-          variant="outline"
-          aria-describedby={titleId}
-          className="ml-auto min-h-8 border-border-subtle text-muted-foreground hover:text-foreground focus-visible:text-foreground"
-          onClick={() => void onAction()}>
-          {actionLabel}
-        </Button>
-      </SettingRow>
       <SettingDivider className={settingsFlatDividerClassName} />
     </>
   )

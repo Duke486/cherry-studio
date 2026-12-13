@@ -12,7 +12,7 @@ interface TextSelectionToolbarProps {
   children: ReactNode
   onCopy: (selection: Selection) => void
   onQuote: (selection: Selection) => void
-  onSaveToNotes: (selection: Selection) => void
+  onSaveToNotes?: (selection: Selection) => void
   onStartReply: (selection: Selection) => ReturnType<typeof createQuoteToken> | null
   onSaveReply?: (text: string, quote: ReturnType<typeof createQuoteToken>) => boolean
   isSavingNote: boolean
@@ -274,15 +274,17 @@ export function TextSelectionToolbar({
                     {t('chat.message.reply')}
                   </Button>
                 )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={isSavingNote}
-                  onClick={() => runAction(onSaveToNotes)}>
-                  <NotebookPen aria-hidden="true" />
-                  {t('notes.save')}
-                </Button>
+                {onSaveToNotes && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={isSavingNote}
+                    onClick={() => runAction(onSaveToNotes)}>
+                    <NotebookPen aria-hidden="true" />
+                    {t('notes.save')}
+                  </Button>
+                )}
               </>
             )}
           </PopoverContent>

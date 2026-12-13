@@ -18,6 +18,7 @@ import { BaseService, Injectable, Phase, ServicePhase, Signal } from '@main/core
 import { markSelfHardenedSession } from '@main/core/security/selfHardenedSessions'
 import { getAppLanguage } from '@main/i18n'
 import type { CacheMiniAppAttention } from '@shared/data/cache/cacheValueTypes'
+import { DEBLOAT } from '@shared/debloat'
 import { MINI_APP_BRIDGE_CHANNEL, MINI_APP_STREAM_CHANNEL } from '@shared/ipc/schemas/miniAppBridge'
 import { MINI_APP_SCHEME, MiniAppManifestSchema, resolveLocalizedText } from '@shared/types/miniAppManifest'
 
@@ -123,6 +124,11 @@ export class MiniAppRuntimeService extends BaseService {
    */
 
   protected async onReady(): Promise<void> {
+    if (DEBLOAT.DISABLE_MINI_APPS) {
+      if (!this.recovered.isResolved) this.recovered.resolve(new Set())
+      return
+    }
+
     // 1. Capability bridge.
     this.ipcHandle(MINI_APP_BRIDGE_CHANNEL, async (event, payload) => {
       const requestId = (payload as { requestId?: string })?.requestId

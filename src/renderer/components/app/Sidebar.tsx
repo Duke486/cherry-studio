@@ -2,9 +2,7 @@ import { arrayMove } from '@dnd-kit/helpers'
 import { CircleOff, LoaderCircle, Settings, WifiOff } from 'lucide-react'
 import type { ReactElement, Ref } from 'react'
 import {
-  lazy,
   startTransition,
-  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -49,8 +47,6 @@ import {
   useSidebarShortcutRegistry
 } from './sidebarShortcuts'
 
-const FeedbackDialog = lazy(() => import('../feedback/FeedbackDialog'))
-
 const logger = loggerService.withContext('Sidebar')
 
 function applyEntryOrder(entries: ResolvedSidebarEntry[], orderedKeys: readonly string[]): ResolvedSidebarEntry[] {
@@ -85,8 +81,6 @@ export default function Sidebar({
 
   const [sidebarWidth, setSidebarWidth] = usePersistCache('ui.sidebar.width')
   const [previewSidebarWidth, setPreviewSidebarWidth] = useState<number | null>(null)
-  const [feedbackDialogMounted, setFeedbackDialogMounted] = useState(false)
-  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const openingNotificationsRef = useRef(false)
   const restoreFocusAfterActionRef = useRef(false)
@@ -296,10 +290,7 @@ export default function Sidebar({
     [entries, reorder, setOptimisticEntryOrder, shortcuts]
   )
 
-  const handleOpenFeedback = useCallback(() => {
-    setFeedbackDialogMounted(true)
-    setFeedbackOpen(true)
-  }, [])
+  const handleOpenFeedback = useCallback(() => {}, [])
 
   const sidebarProps = {
     isFullscreen,
@@ -364,11 +355,6 @@ export default function Sidebar({
           {renderUserMenu()}
         </DropdownMenu>
       )}
-      {feedbackDialogMounted ? (
-        <Suspense fallback={null}>
-          <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
-        </Suspense>
-      ) : null}
     </div>
   )
 }

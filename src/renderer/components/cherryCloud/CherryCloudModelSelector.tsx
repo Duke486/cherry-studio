@@ -26,6 +26,7 @@ import {
 } from '@shared/data/presets/cherryai'
 import type { Model } from '@shared/data/types/model'
 import type { Provider } from '@shared/data/types/provider'
+import { DEBLOAT } from '@shared/debloat'
 
 import { getAmdActionLabelKey, openAmdRegistration } from './amdFreeModels'
 import { signInForModel, signInFromPicker } from './signInForModel'
@@ -88,15 +89,23 @@ export function CherryCloudModelSelector(props: CherryCloudModelSelectorProps) {
     prioritizedProviderIds: props.prioritizedProviderIds
   })
   const { offers, paidPlan, canOfferSubscription, signedOut } = useCherryCloudModelSelectorOffers(
-    enabled,
+    enabled && !DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID,
     includeAgentOnlyModels ?? false,
     offerFilter,
-    showSubscriptionOffers
+    showSubscriptionOffers && !DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID
   )
   const { isAvailabilityReady, isModelHidden } = availability
-  const amdStatus = useCherryCloudAmdStatus(enabled && offers.some(({ kind }) => kind === 'amd'))
-  const { providers } = useProviders({ enabled: true }, { enabled })
-  const { models } = useModels({ enabled: true }, { fetchEnabled: enabled })
+  const amdStatus = useCherryCloudAmdStatus(
+    enabled && !DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID && offers.some(({ kind }) => kind === 'amd')
+  )
+  const { providers } = useProviders(
+    { enabled: true },
+    { enabled: enabled && !DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID }
+  )
+  const { models } = useModels(
+    { enabled: true },
+    { fetchEnabled: enabled && !DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID }
+  )
   const provider =
     providers.find((item) => item.id === CHERRY_CLOUD_PROVIDER_ID) ??
     providers.find((item) => item.id === CHERRYAI_PROVIDER_ID)
@@ -275,7 +284,7 @@ export function CherryCloudModelSelector(props: CherryCloudModelSelectorProps) {
       onOpenChange={onOpenChange}
       filter={modelFilter}
       prioritizedProviderIds={prioritizedProviderIds}
-      composition={composition}
+      composition={DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID ? undefined : composition}
     />
   )
 }

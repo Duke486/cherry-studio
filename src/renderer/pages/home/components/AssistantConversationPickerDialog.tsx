@@ -23,6 +23,7 @@ import { type AssistantCatalogPreset, useAssistantCatalogPresets } from '@render
 import type { Assistant } from '@renderer/types/assistant'
 import { cn } from '@renderer/utils/style'
 import { buildCreateAssistantDto } from '@shared/ai/assistantCreateDto'
+import { DEBLOAT } from '@shared/debloat'
 import { isNonChatModel } from '@shared/utils/model'
 
 const logger = loggerService.withContext('AssistantConversationPickerDialog')
@@ -58,7 +59,9 @@ export function AssistantConversationPickerDialog({
   onSelect
 }: AssistantConversationPickerDialogProps) {
   const { t } = useTranslation()
-  const { presets, isLoading: catalogLoading } = useAssistantCatalogPresets({ enabled: open })
+  const { presets, isLoading: catalogLoading } = useAssistantCatalogPresets({
+    enabled: open && !DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS
+  })
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   // Seeded from the search query so creating after a fruitless search does not mean retyping the name.
   const [createInitialName, setCreateInitialName] = useState('')
@@ -110,7 +113,14 @@ export function AssistantConversationPickerDialog({
   // Memoized so the reference only changes on a real tab/data change (the picker resets its paged
   // window whenever `items` changes). No tab selected → the combined 资源库 + 助手库 list.
   const items = useMemo(
-    () => (activeTab === 'catalog' ? catalogItems : activeTab === 'mine' ? myItems : [...myItems, ...catalogItems]),
+    () =>
+      DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS
+        ? myItems
+        : activeTab === 'catalog'
+          ? catalogItems
+          : activeTab === 'mine'
+            ? myItems
+            : [...myItems, ...catalogItems],
     [activeTab, catalogItems, myItems]
   )
 
@@ -215,10 +225,10 @@ export function AssistantConversationPickerDialog({
           emptyText: t('selector.assistant.empty_text'),
           loadingText: t('common.loading')
         }}
-        toolbar={toolbar}
+        toolbar={DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS ? undefined : toolbar}
         // The "新建助手" row stays unless the user filters to 助手库-only (browse-only presets).
         createAction={
-          activeTab === 'catalog'
+          !DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS && activeTab === 'catalog'
             ? undefined
             : {
                 // With a name to show, the row previews the assistant it would create — same avatar the
@@ -236,11 +246,13 @@ export function AssistantConversationPickerDialog({
         }
         pageSize={ASSISTANT_CATALOG_PAGE_SIZE}
         isLoading={
-          activeTab === 'catalog'
-            ? catalogLoading
-            : activeTab === 'mine'
-              ? assistantsLoading
-              : assistantsLoading || catalogLoading
+          DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS
+            ? assistantsLoading
+            : activeTab === 'catalog'
+              ? catalogLoading
+              : activeTab === 'mine'
+                ? assistantsLoading
+                : assistantsLoading || catalogLoading
         }
         showCloseButton={false}
         onSelect={handleSelect}

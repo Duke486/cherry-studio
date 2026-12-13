@@ -9,6 +9,7 @@ import { getSearchMatchScore } from '@renderer/utils/model'
 import { isProviderSettingsListVisibleProvider } from '@renderer/utils/providerSettings'
 import { isUniqueModelId, type Model, parseUniqueModelId, type UniqueModelId } from '@shared/data/types/model'
 import type { Provider } from '@shared/data/types/provider'
+import { DEBLOAT, DEBLOAT_HIDDEN_PROVIDER_IDS } from '@shared/debloat'
 import { isExternalCliProvider } from '@shared/utils/provider'
 
 import { MODEL_SELECTOR_TAGS, type ModelSelectorTag, useModelTagFilter } from './filters'
@@ -89,11 +90,22 @@ export function useModelSelectorData({
   actionVisibilityFilter
 }: UseModelSelectorDataOptions): UseModelSelectorDataResult {
   const {
-    providers,
+    providers: rawProviders,
     isLoading: isProvidersLoading,
     error: providersError,
     refetch: refetchProviders
   } = useProviders({ enabled: true }, { enabled })
+  const providers = useMemo(
+    () =>
+      DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID
+        ? rawProviders.filter(
+            (provider) =>
+              !DEBLOAT_HIDDEN_PROVIDER_IDS.has(provider.id) &&
+              !(provider.presetProviderId && DEBLOAT_HIDDEN_PROVIDER_IDS.has(provider.presetProviderId))
+          )
+        : rawProviders,
+    [rawProviders]
+  )
   const {
     models,
     isLoading: isModelsLoading,

@@ -8,7 +8,6 @@ import { ErrorBoundary } from '@renderer/components/ErrorBoundary'
 import { FileEditSessionProvider } from '@renderer/components/FileEditSessionProvider'
 import { TabsProvider } from '@renderer/components/layout/TabsProvider'
 import { McpInteractionHost } from '@renderer/components/McpInteractionHost'
-import { CherryPluginUiHostProvider } from '@renderer/components/plugins/CherryPluginUiHostProvider'
 import { PopupHost } from '@renderer/components/PopupHost'
 import { ThemeProvider } from '@renderer/components/ThemeProvider'
 import ToastHost from '@renderer/components/ToastHost'
@@ -19,6 +18,7 @@ import { useWindowRuntime } from '@renderer/hooks/useWindowRuntime'
 import { registerImageModeChooser } from '@renderer/services/imageExportModeChooser'
 import { SubWindowAppShell } from '@renderer/windows/subWindow/SubWindowAppShell'
 import { WindowFileEditRecovery } from '@renderer/windows/WindowFileEditRecovery'
+import { DEBLOAT } from '@shared/debloat'
 
 // Headless behavior leaf inside the providers: the shared window runtime (same route
 // tree as main, so it needs the same window-level side effects). It renders nothing;
@@ -48,21 +48,19 @@ function SubWindowApp(): React.ReactElement {
         <CodeStyleProvider>
           <FileEditSessionProvider>
             <CommandContextKeyProvider>
-              <CherryPluginUiHostProvider>
-                <CommandProvider>
-                  <TabsProvider initialDefaultTab={null} includePinnedTabs={false}>
-                    <SubWindowAppShell />
-                    <SubWindowRuntime />
-                    <ConversationNotificationRuntime />
-                    <McpInteractionHost />
-                    <PopupHost />
-                    <ToastHost />
-                    <WindowFileEditRecovery />
-                    <DictationShortcutHost />
-                    <VoicePlaybackHost />
-                  </TabsProvider>
-                </CommandProvider>
-              </CherryPluginUiHostProvider>
+              <CommandProvider>
+                <TabsProvider initialDefaultTab={null} includePinnedTabs={false}>
+                  <SubWindowAppShell />
+                  <SubWindowRuntime />
+                  <ConversationNotificationRuntime />
+                  {!DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS && <McpInteractionHost />}
+                  <PopupHost />
+                  <ToastHost />
+                  <WindowFileEditRecovery />
+                  {!DEBLOAT.DISABLE_VOICE && <DictationShortcutHost />}
+                  {!DEBLOAT.DISABLE_VOICE && <VoicePlaybackHost />}
+                </TabsProvider>
+              </CommandProvider>
             </CommandContextKeyProvider>
           </FileEditSessionProvider>
         </CodeStyleProvider>

@@ -26,12 +26,10 @@ const JoplinSettings = lazy(() => import('./JoplinSettings'))
 const LocalBackupSettings = lazy(() => import('./LocalBackupSettings'))
 const MarkdownExportSettings = lazy(() => import('./MarkdownExportSettings'))
 const NotionSettings = lazy(() => import('./NotionSettings'))
-const NutstoreSettings = lazy(() => import('./NutstoreSettings'))
 const ObsidianSettings = lazy(() => import('./ObsidianSettings'))
 const S3Settings = lazy(() => import('./S3Settings'))
 const SiyuanSettings = lazy(() => import('./SiyuanSettings'))
 const WebDavSettings = lazy(() => import('./WebDavSettings'))
-const YuqueSettings = lazy(() => import('./YuqueSettings'))
 const ImportMenuOptions = lazy(() => import('./ImportMenuSettings'))
 
 type DataMenuItem =
@@ -115,14 +113,12 @@ const DataSettings: FC = () => {
         ) : (
           <Suspense fallback={null}>
             {menu === 'webdav' && <WebDavSettings />}
-            {menu === 'nutstore' && <NutstoreSettings />}
             {menu === 's3' && <S3Settings />}
             {menu === 'import_settings' && <ImportMenuOptions />}
             {menu === 'export_menu' && <ExportMenuOptions />}
             {menu === 'markdown_export' && <MarkdownExportSettings />}
             {menu === 'local_backup' && <LocalBackupSettings />}
             {menu === 'notion' && <NotionSettings />}
-            {menu === 'yuque' && <YuqueSettings />}
             {menu === 'joplin' && <JoplinSettings />}
             {menu === 'obsidian' && <ObsidianSettings />}
             {menu === 'siyuan' && <SiyuanSettings />}

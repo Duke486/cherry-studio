@@ -1290,7 +1290,7 @@ const ChatComposerInner = ({
   const { sources: entityReferenceSources, hasPendingReference } = useEntityReferenceMentionSource({
     entityType: 'topic',
     excludeId: topicId,
-    additionalItems: additionalReferenceItems
+    additionalItems: DEBLOAT.DISABLE_NOTES ? undefined : additionalReferenceItems
   })
 
   const onPause = useCallback(() => {

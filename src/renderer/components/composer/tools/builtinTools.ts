@@ -30,7 +30,7 @@ export const BUILTIN_COMPOSER_TOOLS: ToolDefinition<any, any>[] = [
   slashCommandsTool,
   ...(DEBLOAT.DISABLE_WORK_AGENT ? [] : [permissionModeTool]),
   ...(DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS ? [] : [mcpStatusTool, mcpPromptTool, mcpResourceTool]),
-  noteReferenceTool
+  ...(DEBLOAT.DISABLE_NOTES ? [] : [noteReferenceTool])
 ]
 
 export const getAllTools = (): ToolDefinition<any, any>[] => BUILTIN_COMPOSER_TOOLS

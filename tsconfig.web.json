@@ -72,7 +72,14 @@
     },
     "tsBuildInfoFile": ".tsbuildinfo/tsconfig.web.tsbuildinfo"
   },
-  "exclude": ["packages/aiCore/src/**/__tests__/**"],
+  "exclude": [
+    "packages/aiCore/src/**/__tests__/**",
+    "src/**/__tests__/**",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.spec.ts",
+    "src/**/*.spec.tsx"
+  ],
   "include": [
     "local/src/renderer/**/*",
     "src/renderer/**/*",

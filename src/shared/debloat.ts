@@ -35,6 +35,14 @@ export interface DebloatConfig {
   readonly DISABLE_SELECTION_ASSISTANT: boolean
   /** Disable Screenshot capture */
   readonly DISABLE_SCREENSHOT: boolean
+  /** Show all providers' models in one vertically scrollable list by default in ModelSelector */
+  readonly ENABLE_MODEL_SELECTOR_ALL_VIEW: boolean
+  /** Disable Marketplace and built-in assistant/agent prompt presets */
+  readonly DISABLE_MARKETPLACE_AND_PRESETS: boolean
+  /** Disable Mini Apps (launchpad section, sidebar app, runtime pool, notifications) */
+  readonly DISABLE_MINI_APPS: boolean
+  /** Disable Notes app, composer note references/mentions, and save-to-notes actions */
+  readonly DISABLE_NOTES: boolean
 }
 
 export const DEBLOAT: DebloatConfig = {
@@ -49,7 +57,11 @@ export const DEBLOAT: DebloatConfig = {
   DISABLE_VOICE: true,
   DISABLE_QUICK_ASSISTANT: true,
   DISABLE_SELECTION_ASSISTANT: true,
-  DISABLE_SCREENSHOT: true
+  DISABLE_SCREENSHOT: true,
+  ENABLE_MODEL_SELECTOR_ALL_VIEW: true,
+  DISABLE_MARKETPLACE_AND_PRESETS: true,
+  DISABLE_MINI_APPS: true,
+  DISABLE_NOTES: true
 }
 
 /** Provider IDs stripped from provider lists, onboarding, and sync */
@@ -60,12 +72,19 @@ export const DEBLOAT_HIDDEN_PROVIDER_IDS: ReadonlySet<string> = new Set([
 ])
 
 /** Sidebar / Launchpad built-in app IDs hidden (preserves `code_tools` and `api_gateway`) */
-export const DEBLOAT_HIDDEN_SIDEBAR_APPS: ReadonlySet<string> = new Set(['agents', 'scheduled_tasks'])
+export const DEBLOAT_HIDDEN_SIDEBAR_APPS: ReadonlySet<string> = new Set([
+  'agents',
+  'scheduled_tasks',
+  'marketplace',
+  'mini_app',
+  'notes'
+])
 
 /** Sidebar shortcut provider IDs hidden (preserves `core.code-cli` and `core.local-agent`) */
 export const DEBLOAT_HIDDEN_SHORTCUT_PROVIDERS: ReadonlySet<string> = new Set([
   'core.agent',
-  'core.agent-session'
+  'core.agent-session',
+  'core.mini-app'
 ])
 
 /** Settings routes removed from settingsMenu (automatically excluded from Settings Search) */

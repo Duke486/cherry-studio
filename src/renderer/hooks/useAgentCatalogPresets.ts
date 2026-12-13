@@ -2,6 +2,7 @@ import * as z from 'zod'
 
 import type { AgentCatalogPreset } from '@renderer/types/marketplace'
 import { readTextFile } from '@renderer/utils/file'
+import { DEBLOAT } from '@shared/debloat'
 
 import { useBundledCatalog } from './useBundledCatalog'
 
@@ -28,5 +29,7 @@ async function loadAgentCatalog(resourcesPath: string): Promise<AgentCatalogPres
 }
 
 export function useAgentCatalogPresets({ enabled = true }: { enabled?: boolean } = {}) {
-  return useBundledCatalog({ catalog: 'agent templates', enabled, load: loadAgentCatalog })
+  const disabled = DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS || DEBLOAT.DISABLE_WORK_AGENT
+  const result = useBundledCatalog({ catalog: 'agent templates', enabled: enabled && !disabled, load: loadAgentCatalog })
+  return disabled ? { ...result, items: [], isLoading: false, error: null } : result
 }

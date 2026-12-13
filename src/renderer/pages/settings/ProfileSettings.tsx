@@ -5,8 +5,6 @@ import { SettingsContentColumn } from '@renderer/components/SettingsPrimitives'
 import { UserProfileEditor } from '@renderer/components/UserProfileEditor'
 import { DEBLOAT } from '@shared/debloat'
 
-import { SubscriptionSettings } from './SubscriptionSettings'
-
 export function ProfileSettings() {
   const { t } = useTranslation()
 
@@ -17,12 +15,7 @@ export function ProfileSettings() {
         <div id="setting-profile-profile">
           <UserProfileEditor />
         </div>
-        {!DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID && (
-          <>
-            <SubscriptionSettings />
-            <AccountSignOutButton />
-          </>
-        )}
+        {!DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID && <AccountSignOutButton />}
       </div>
     </SettingsContentColumn>
   )

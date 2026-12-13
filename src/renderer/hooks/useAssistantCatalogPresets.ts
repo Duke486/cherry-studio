@@ -2,6 +2,7 @@ import { readTextFile } from '@renderer/utils/file'
 import { matchesPinyinInitials } from '@renderer/utils/pinyin'
 import type { CreateAssistantDto } from '@shared/data/api/schemas/assistants'
 import { createUniqueModelId } from '@shared/data/types/model'
+import { DEBLOAT } from '@shared/debloat'
 
 import { useBundledCatalog } from './useBundledCatalog'
 
@@ -151,6 +152,7 @@ async function loadCatalogPresets(resourcesPath: string, language: string) {
 }
 
 export function useAssistantCatalogPresets({ enabled = true }: { enabled?: boolean } = {}) {
+  const effectiveEnabled = enabled && !DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS
   const {
     isLoading,
     items: presets,
@@ -158,14 +160,14 @@ export function useAssistantCatalogPresets({ enabled = true }: { enabled?: boole
     retry
   } = useBundledCatalog({
     catalog: 'assistant presets',
-    enabled,
+    enabled: effectiveEnabled,
     load: loadCatalogPresets
   })
 
   return {
-    error,
+    error: DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS ? null : error,
     retry,
-    isLoading,
-    presets
+    isLoading: DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS ? false : isLoading,
+    presets: DEBLOAT.DISABLE_MARKETPLACE_AND_PRESETS ? [] : presets
   }
 }

@@ -11,6 +11,7 @@ import { composerReplyDraftService } from '@renderer/services/ComposerReplyDraft
 import { EVENT_NAMES, EventEmitter } from '@renderer/services/EventService'
 import { openRoute } from '@renderer/services/mainWindowNavigation'
 import { toast } from '@renderer/services/toast'
+import { DEBLOAT } from '@shared/debloat'
 import { clampSurrogateBoundary } from '@shared/utils/text'
 import { isHttpUrl } from '@shared/utils/url'
 
@@ -208,7 +209,7 @@ const SelectionContextMenu: React.FC<SelectionContextMenuProps> = ({
           label: t('chat.message.quote'),
           onSelect: () => handleQuote(quoteText, sourceMessageId)
         },
-        ...(canSaveSelection
+        ...(canSaveSelection && !DEBLOAT.DISABLE_NOTES
           ? [
               {
                 type: 'item' as const,
@@ -310,7 +311,7 @@ const SelectionContextMenu: React.FC<SelectionContextMenuProps> = ({
     <TextSelectionToolbar
       onCopy={(selection) => handleCopy(extractSelectedText(selection))}
       onQuote={(selection) => handleQuote(getQuoteText(selection), getSourceMessageId(selection.getRangeAt(0)))}
-      onSaveToNotes={(selection) => void handleSaveToNotes(getQuoteText(selection))}
+      onSaveToNotes={DEBLOAT.DISABLE_NOTES ? undefined : (selection) => void handleSaveToNotes(getQuoteText(selection))}
       onStartReply={(selection) => {
         const quote = getQuoteText(selection)
         const sourceMessageId = getSourceMessageId(selection.getRangeAt(0))

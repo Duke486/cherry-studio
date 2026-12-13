@@ -1,8 +1,7 @@
-import { readdirSync, readFileSync } from 'fs'
+import { readFileSync } from 'fs'
 import { createRequire } from 'node:module'
-import { join, posix, resolve } from 'path'
+import { posix, resolve } from 'path'
 
-import { sentryVitePlugin } from '@sentry/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
@@ -14,7 +13,6 @@ import type { Plugin } from 'vite'
 // Import attributes are not supported by the current Electron config loader.
 // import pkg from './package.json' assert { type: 'json' }
 import pkg from './package.json'
-import { buildFlatContractCss } from './packages/ui/scripts/build-theme-css'
 import { chunkExportGuardPlugin } from './scripts/checkChunkExports'
 import { claudeCodeBinaryManifest } from './scripts/claudeCodeBinaryManifest'
 import { uiContractPlugin } from './scripts/uiContract/vitePlugin'
@@ -23,10 +21,6 @@ import {
   listLocalAgentAvatarSourceFiles,
   REMOTE_AGENT_AVATAR_ASSET_DIR
 } from './src/main/services/remoteAccess/localAgentAvatarAssets'
-
-const { buildSelectionPanel, sourcePath: selectionPanelSource } = createRequire(import.meta.url)(
-  './native/selection-panel/build'
-)
 
 const { buildExternalApp, sourceFiles: externalAppSources } = createRequire(import.meta.url)(
   './native/external-app/build.cjs'
@@ -39,45 +33,14 @@ const visualizerPlugin = (type: 'renderer' | 'main') => {
 const isDev = process.env.NODE_ENV === 'development'
 const isProd = process.env.NODE_ENV === 'production'
 
-const SENTRY_UPLOAD_ENV_KEYS = ['SENTRY_AUTH_TOKEN', 'SENTRY_ORG', 'SENTRY_PROJECT'] as const
-
-export function resolveSentryBuildSettings(env: NodeJS.ProcessEnv) {
-  const sourceMapUploadEnabled = env.NODE_ENV === 'production' && env.SENTRY_SOURCE_MAP_UPLOAD === 'true'
-  const missingUploadEnv = sourceMapUploadEnabled ? SENTRY_UPLOAD_ENV_KEYS.filter((key) => !env[key]?.trim()) : []
-
-  if (missingUploadEnv.length > 0) {
-    throw new Error(`Sentry production builds require: ${missingUploadEnv.join(', ')}`)
-  }
-
-  return { sourceMapUploadEnabled }
+export function resolveSentryBuildSettings(_env: NodeJS.ProcessEnv) {
+  return { sourceMapUploadEnabled: false }
 }
 
 const rendererEdition = 'global'
-const { sourceMapUploadEnabled } = resolveSentryBuildSettings(process.env)
-const sentrySourceMap = sourceMapUploadEnabled ? ('hidden' as const) : isDev
-const STANDARD_OUTPUT_DIRS = new Set(['main', 'preload', 'renderer', 'utility-process'])
+const sentrySourceMap = isDev
 
-export const sentrySourceMapPlugins = (outputDirectoryOrPath: string) => {
-  const dir = STANDARD_OUTPUT_DIRS.has(outputDirectoryOrPath) ? `./out/${outputDirectoryOrPath}` : outputDirectoryOrPath
-  const normalizedDir = dir.replace(/\\/g, '/').replace(/\/+$/, '')
-  return sourceMapUploadEnabled
-    ? sentryVitePlugin({
-        authToken: process.env.SENTRY_AUTH_TOKEN,
-        org: process.env.SENTRY_ORG,
-        project: process.env.SENTRY_PROJECT,
-        telemetry: false,
-        release: {
-          inject: false,
-          create: false,
-          finalize: false,
-          setCommits: false
-        },
-        sourcemaps: {
-          filesToDeleteAfterUpload: `${normalizedDir}/**/*.map`
-        }
-      })
-    : []
-}
+export const sentrySourceMapPlugins = (_outputDirectoryOrPath: string) => []
 
 // `dependencies` stay external and ship whole; everything else is bundled. Only R1–R4 packages
 // belong there: see "Main-Process Dependencies" in CLAUDE.md.
@@ -92,30 +55,6 @@ export const mainExternalModules = ['bufferutil', 'utf-8-validate', 'electron', 
 export const isMainExternalModule = (id: string) => {
   return mainExternalModules.some((moduleId) => id === moduleId || id.startsWith(`${moduleId}/`))
 }
-
-// Ships the flat theme contract next to the main bundle so mini apps can be served
-// `assets/miniAppTheme.css`. Built in-process: nothing in the app pipeline runs the ui package build.
-const miniAppThemeAssetPlugin = (): Plugin => ({
-  name: 'cherry-mini-app-theme-asset',
-  // The sources live outside the main bundle's module graph, so `electron-vite dev` would
-  // serve a stale `miniAppTheme.css` after a token edit. Registered in `buildStart` because
-  // `addWatchFile` is a build-phase call — it is not available from `generateBundle`.
-  buildStart() {
-    const stylesDir = resolve('packages/ui/src/styles')
-    for (const name of readdirSync(stylesDir, { recursive: true, encoding: 'utf8' })) {
-      if (name.endsWith('.css')) this.addWatchFile(join(stylesDir, name))
-    }
-  },
-  async generateBundle() {
-    let source: string
-    try {
-      source = await buildFlatContractCss()
-    } catch (error) {
-      return this.error(`failed to build assets/miniAppTheme.css: ${error instanceof Error ? error.message : error}`)
-    }
-    this.emitFile({ type: 'asset', fileName: 'assets/miniAppTheme.css', source })
-  }
-})
 
 const commandParserAssetsPlugin = (): Plugin => ({
   name: 'cherry-command-parser-assets',
@@ -250,15 +189,9 @@ const RENDERER_MAIN_INPUTS = {
   subWindow: resolve(__dirname, 'src/renderer/windows/subWindow/index.html')
 }
 const RENDERER_AUX_INPUTS = {
-  quickAssistant: resolve(__dirname, 'src/renderer/windows/quickAssistant/index.html'),
-  selectionToolbar: resolve(__dirname, 'src/renderer/windows/selection/toolbar/index.html'),
-  selectionAction: resolve(__dirname, 'src/renderer/windows/selection/action/index.html'),
-  selectionAgent: resolve(__dirname, 'src/renderer/windows/selection/agent/index.html'),
-  selectionCapsule: resolve(__dirname, 'src/renderer/windows/selection/capsule/index.html'),
   databaseUpgrade: resolve(__dirname, 'src/renderer/windows/databaseUpgrade/index.html'),
   legacyUpgrade: resolve(__dirname, 'src/renderer/windows/legacyUpgrade/index.html'),
-  userDataRelocation: resolve(__dirname, 'src/renderer/windows/userDataRelocation/index.html'),
-  screenshot: resolve(__dirname, 'src/renderer/windows/screenshot/index.html')
+  userDataRelocation: resolve(__dirname, 'src/renderer/windows/userDataRelocation/index.html')
 }
 const rendererGroup = process.env.CHERRY_RENDERER_GROUP?.trim()
 if (rendererGroup && rendererGroup !== 'main' && rendererGroup !== 'aux') {
@@ -270,14 +203,6 @@ const rendererInput =
     : rendererGroup === 'aux'
       ? RENDERER_AUX_INPUTS
       : { ...RENDERER_MAIN_INPUTS, ...RENDERER_AUX_INPUTS }
-
-const selectionPanelPlugin = (): Plugin => ({
-  name: 'cherry-selection-panel',
-  buildStart() {
-    this.addWatchFile(selectionPanelSource)
-    if (process.env.CHERRY_RELEASE_JS_ONLY !== 'true') buildSelectionPanel()
-  }
-})
 
 const externalAppPlugin = (): Plugin => ({
   name: 'cherry-external-app',
@@ -295,14 +220,11 @@ const allConfigs: UserConfig = {
       __CLAUDE_CODE_BINARY_MANIFEST__: JSON.stringify(claudeCodeBinaryManifest(__dirname))
     },
     plugins: [
-      selectionPanelPlugin(),
       externalAppPlugin(),
       chunkExportGuardPlugin(),
-      miniAppThemeAssetPlugin(),
       commandParserAssetsPlugin(),
       remoteAgentAvatarsPlugin(),
-      ...visualizerPlugin('main'),
-      ...sentrySourceMapPlugins(mainOutDir ?? 'main')
+      ...visualizerPlugin('main')
     ],
     resolve: {
       alias: [
@@ -367,9 +289,7 @@ const allConfigs: UserConfig = {
           preload: resolve(__dirname, 'src/preload/preload.ts'),
           databaseUpgrade: resolve(__dirname, 'src/preload/databaseUpgrade.ts'),
           simplest: resolve(__dirname, 'src/preload/simplest.ts'), // Minimal preload
-          webview: resolve(__dirname, 'src/preload/webview.ts'), // Site `<webview>` guests
-          miniAppBridge: resolve(__dirname, 'src/preload/miniAppBridge.ts'), // Local mini app guests (`window.cherry`)
-          mcpAppGuest: resolve(__dirname, 'src/preload/mcpAppGuest.ts')
+          webview: resolve(__dirname, 'src/preload/webview.ts') // Site `<webview>` guests
         },
         external: ['electron'],
         output: {

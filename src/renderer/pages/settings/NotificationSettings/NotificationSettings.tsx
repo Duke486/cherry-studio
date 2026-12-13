@@ -218,15 +218,19 @@ const NotificationSettings: FC = () => {
             <SettingDivider className={settingsFlatDividerClassName} />
           </>
         )}
-        <SettingRow id="setting-notifications-mini-app-notification" className="scroll-mt-6">
-          <SettingRowTitle>{t('settings.notification.mini_app')}</SettingRowTitle>
-          <Switch
-            aria-label={t('settings.notification.mini_app')}
-            checked={notificationSettings['mini-app']}
-            onCheckedChange={(v) => handleNotificationChange('mini-app', v)}
-          />
-        </SettingRow>
-        <SettingDivider className={settingsFlatDividerClassName} />
+        {!DEBLOAT.DISABLE_MINI_APPS && (
+          <>
+            <SettingRow id="setting-notifications-mini-app-notification" className="scroll-mt-6">
+              <SettingRowTitle>{t('settings.notification.mini_app')}</SettingRowTitle>
+              <Switch
+                aria-label={t('settings.notification.mini_app')}
+                checked={notificationSettings['mini-app']}
+                onCheckedChange={(v) => handleNotificationChange('mini-app', v)}
+              />
+            </SettingRow>
+            <SettingDivider className={settingsFlatDividerClassName} />
+          </>
+        )}
       </SettingGroup>
     </SettingsContentColumn>
   )

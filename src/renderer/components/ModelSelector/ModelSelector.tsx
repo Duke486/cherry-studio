@@ -1,6 +1,6 @@
 import { first } from 'es-toolkit/compat'
 import type { TFunction } from 'i18next'
-import { CircleSlash, ListFilter, Maximize2, Minimize2, Plus, Settings2, Star } from 'lucide-react'
+import { CircleSlash, Layers, ListFilter, Maximize2, Minimize2, Plus, Settings2, Star } from 'lucide-react'
 import {
   type KeyboardEvent,
   type ReactNode,
@@ -35,6 +35,7 @@ import { getOrderedThinkingOptions } from '@renderer/utils/reasoning'
 import { isUniqueModelId, type Model, type UniqueModelId } from '@shared/data/types/model'
 import type { Provider } from '@shared/data/types/provider'
 import type { SettingsPath } from '@shared/data/types/settingsPath'
+import { DEBLOAT } from '@shared/debloat'
 
 import type { SelectorShellBottomAction } from '../SelectorShell'
 import { SelectorShell } from '../SelectorShell'
@@ -80,6 +81,7 @@ const MODEL_SELECTOR_DIALOG_WIDTH = 560
 const MODEL_SELECTOR_DIALOG_GROUPED_WIDTH = 608
 const MODEL_SELECTOR_DIALOG_HEIGHT = 560
 const DEFAULT_PRIORITIZED_PROVIDER_IDS: readonly string[] = []
+const ALL_GROUPS_RAIL_KEY = '__all__'
 const MODEL_SELECTOR_NAVIGATION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Enter'])
 const DEFAULT_MODEL_SELECTOR_KEYBOARD_PAGE_SIZE = Math.max(1, Math.floor(MODEL_SELECTOR_CONTENT_HEIGHT / ITEM_HEIGHT))
 
@@ -838,7 +840,7 @@ export function ModelSelector(props: ModelSelectorProps) {
   const effectiveGroupKey =
     selectedGroupKey && groupSections.some((section) => section.key === selectedGroupKey)
       ? selectedGroupKey
-      : isGlobalFilterMode
+      : isGlobalFilterMode || DEBLOAT.ENABLE_MODEL_SELECTOR_ALL_VIEW
         ? ''
         : defaultGroupKey
   const displayedListItems = useMemo(
@@ -1103,10 +1105,16 @@ export function ModelSelector(props: ModelSelectorProps) {
 
   const handleSelectGroup = useCallback(
     (groupKey: string) => {
-      setSelectedGroupKey(groupKey)
+      const nextGroupKey =
+        groupKey === ALL_GROUPS_RAIL_KEY || (DEBLOAT.ENABLE_MODEL_SELECTOR_ALL_VIEW && selectedGroupKey === groupKey)
+          ? null
+          : groupKey
+      setSelectedGroupKey(nextGroupKey)
       closeDetailHoverNow()
       clearPendingScrollIdleFocus()
-      const targetItems = groupSections.find((section) => section.key === groupKey)?.items ?? listItems
+      const targetItems = nextGroupKey
+        ? (groupSections.find((section) => section.key === nextGroupKey)?.items ?? listItems)
+        : listItems
       const firstNavigable = targetItems.find((item): item is ModelSelectorNavigableItem => item.type !== 'group')
       setFocusedItemKey(firstNavigable?.key ?? '')
       skipNextFocusScroll.current = true
@@ -1119,7 +1127,15 @@ export function ModelSelector(props: ModelSelectorProps) {
       })
       inputRef.current?.focus()
     },
-    [clearPendingScrollIdleFocus, closeDetailHoverNow, groupSections, listItems, setFocusedItemKey, virtualList]
+    [
+      clearPendingScrollIdleFocus,
+      closeDetailHoverNow,
+      groupSections,
+      listItems,
+      selectedGroupKey,
+      setFocusedItemKey,
+      virtualList
+    ]
   )
 
   const handleRowPointerEnter = useCallback(
@@ -1819,33 +1835,47 @@ export function ModelSelector(props: ModelSelectorProps) {
             return listElement
           }
 
-          const railItems: ModelSelectorGroupRailItem[] = groupSections.map((section) => {
-            const isPinnedGroup = section.header.groupKind === 'pinned'
-            const label = isPinnedGroup
-              ? t('models.pinned')
-              : section.header.provider
-                ? getProviderDisplayName(section.header.provider)
-                : ''
-            const isActive = effectiveGroupKey === section.key
+          const showAllRailItem = DEBLOAT.ENABLE_MODEL_SELECTOR_ALL_VIEW && groupSections.length > 1
+          const railItems: ModelSelectorGroupRailItem[] = [
+            ...(showAllRailItem
+              ? [
+                  {
+                    key: ALL_GROUPS_RAIL_KEY,
+                    label: t('common.all'),
+                    count: navigableItems.length,
+                    testId: 'model-selector-group-all',
+                    icon: <Layers className="size-4 shrink-0" aria-hidden="true" />
+                  }
+                ]
+              : []),
+            ...groupSections.map((section) => {
+              const isPinnedGroup = section.header.groupKind === 'pinned'
+              const label = isPinnedGroup
+                ? t('models.pinned')
+                : section.header.provider
+                  ? getProviderDisplayName(section.header.provider)
+                  : ''
+              const isActive = effectiveGroupKey === section.key
 
-            return {
-              key: section.key,
-              label,
-              count: section.navigableCount,
-              testId: `model-selector-group-${section.key}`,
-              icon: isPinnedGroup ? (
-                <Star className={cn('size-4 shrink-0', isActive && 'fill-warning text-warning')} aria-hidden="true" />
-              ) : section.header.provider ? (
-                <ModelSelectorProviderAvatar provider={section.header.provider} size={20} />
-              ) : null
-            }
-          })
+              return {
+                key: section.key,
+                label,
+                count: section.navigableCount,
+                testId: `model-selector-group-${section.key}`,
+                icon: isPinnedGroup ? (
+                  <Star className={cn('size-4 shrink-0', isActive && 'fill-warning text-warning')} aria-hidden="true" />
+                ) : section.header.provider ? (
+                  <ModelSelectorProviderAvatar provider={section.header.provider} size={20} />
+                ) : null
+              }
+            })
+          ]
 
           return (
             <div className="flex min-h-0" style={{ height: visibleListHeight }}>
               <ModelSelectorGroupRail
                 items={railItems}
-                activeKey={effectiveGroupKey}
+                activeKey={effectiveGroupKey || (showAllRailItem ? ALL_GROUPS_RAIL_KEY : '')}
                 onSelect={handleSelectGroup}
                 ariaLabel={t('models.detail.provider')}
                 testId="model-selector-group-sidebar"

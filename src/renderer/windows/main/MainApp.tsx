@@ -18,7 +18,6 @@ import { AppShell } from '@renderer/components/layout/AppShell'
 import { TabsProvider } from '@renderer/components/layout/TabsProvider'
 import { MandatoryGateProvider } from '@renderer/components/MandatoryGateProvider'
 import { McpInteractionHost } from '@renderer/components/McpInteractionHost'
-import { CherryPluginUiHostProvider } from '@renderer/components/plugins/CherryPluginUiHostProvider'
 import { PopupHost } from '@renderer/components/PopupHost'
 import { ThemeProvider } from '@renderer/components/ThemeProvider'
 import ToastHost from '@renderer/components/ToastHost'
@@ -191,11 +190,9 @@ function MainApp(): React.ReactElement {
         <CodeStyleProvider>
           <FileEditSessionProvider>
             <CommandContextKeyProvider>
-              <CherryPluginUiHostProvider>
-                <CommandProvider>
-                  <MainWindowContent />
-                </CommandProvider>
-              </CherryPluginUiHostProvider>
+              <CommandProvider>
+                <MainWindowContent />
+              </CommandProvider>
             </CommandContextKeyProvider>
           </FileEditSessionProvider>
         </CodeStyleProvider>

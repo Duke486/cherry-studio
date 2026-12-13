@@ -1,13 +1,17 @@
+import { DEBLOAT } from '@shared/debloat'
+
 import type { SettingsSearchEntry } from '../settingsSearch/types'
 
 export const route = '/settings/notifications'
 
-export const entries: SettingsSearchEntry[] = [
-  ...(['system', 'usage', 'official'] as const).map((category) => ({
-    anchorId: `${category}-center`,
-    titleKey: `notification.center.${category}`,
-    groupKey: 'settings.notification.center'
-  })),
+const allEntries: SettingsSearchEntry[] = [
+  ...(['system', 'usage', 'official'] as const)
+    .filter((category) => !(DEBLOAT.DISABLE_NOTIFICATION_ADS && category === 'official'))
+    .map((category) => ({
+      anchorId: `${category}-center`,
+      titleKey: `notification.center.${category}`,
+      groupKey: 'settings.notification.center'
+    })),
   {
     anchorId: 'completion-sound',
     titleKey: 'settings.notification.completion_sound',
@@ -59,3 +63,9 @@ export const entries: SettingsSearchEntry[] = [
     groupKey: 'settings.notification.title'
   }
 ]
+
+export const entries: SettingsSearchEntry[] = allEntries.filter(
+  (entry) =>
+    !(DEBLOAT.DISABLE_AUTO_UPDATE_AND_ABOUT_JUNK && entry.anchorId === 'update-notification') &&
+    !(DEBLOAT.DISABLE_MINI_APPS && entry.anchorId === 'mini-app-notification')
+)

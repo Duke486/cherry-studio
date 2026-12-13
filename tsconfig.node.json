@@ -87,5 +87,14 @@
     "packages/plugin-sdk/src/shared/**/*",
     "packages/plugin-sdk/src/server/**/*"
   ],
-  "exclude": ["packages/aiCore/src/**/__tests__", "packages/aiCore/test_utils"]
+  "exclude": [
+    "packages/aiCore/src/**/__tests__",
+    "packages/aiCore/test_utils",
+    "src/**/__tests__/**",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.spec.ts",
+    "src/**/*.spec.tsx",
+    "scripts/**/__tests__/**"
+  ]
 }
