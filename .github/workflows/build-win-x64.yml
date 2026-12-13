@@ -1,0 +1,180 @@
+name: Build Windows x64
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_type:
+        description: "Windows x64 package format"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - nsis
+          - portable
+      create_release:
+        description: "Also publish built .exe to a GitHub Release"
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-win-x64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-win-x64:
+    name: Build Windows x64
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-pnpm-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Locate bundled tool asset cache
+        id: tools
+        shell: bash
+        run: node scripts/release/prepare-tools.js cache-info windows x64 >> "$GITHUB_OUTPUT"
+
+      - name: Restore bundled tool assets
+        id: tool-assets
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.tools.outputs.path }}
+          key: ${{ steps.tools.outputs.key }}
+          restore-keys: ${{ steps.tools.outputs.prefix }}
+
+      - name: Prepare bundled tools (Windows x64)
+        run: node scripts/release/prepare-tools.js prepare windows x64
+        env:
+          CHERRY_BINARY_CACHE: ${{ steps.tools.outputs.root }}
+
+      - name: Save bundled tool assets
+        if: steps.tool-assets.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.tools.outputs.path }}
+          key: ${{ steps.tool-assets.outputs.cache-primary-key }}
+
+      - name: Restore Electron build cache
+        id: electron-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: electron-builder-${{ runner.os }}-${{ runner.arch }}-x64-${{ hashFiles('package.json', 'pnpm-lock.yaml') }}
+          restore-keys: |
+            electron-builder-${{ runner.os }}-${{ runner.arch }}-x64-
+
+      - name: Cache Electron native artifacts
+        uses: actions/cache@v6
+        with:
+          path: .cache/electron-native
+          key: electron-native-windows-x64-${{ hashFiles('pnpm-lock.yaml', 'package.json') }}
+
+      - name: Build application bundle
+        run: pnpm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+
+      - name: Package Windows x64
+        shell: bash
+        env:
+          PACKAGE_TYPE: ${{ inputs.package_type || 'both' }}
+          CHERRY_BINARY_CACHE: ${{ steps.tools.outputs.root }}
+          CHERRY_ELECTRON_NATIVE_CACHE: ${{ github.workspace }}/.cache/electron-native
+          ELECTRON_BUILDER_7Z_FILTER: BCJ
+          ELECTRON_BUILDER_COMPRESSION_LEVEL: "5"
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          if [ "$PACKAGE_TYPE" = "nsis" ]; then
+            pnpm exec electron-builder --win nsis --x64 --publish never
+          elif [ "$PACKAGE_TYPE" = "portable" ]; then
+            pnpm exec electron-builder --win portable --x64 --publish never
+          else
+            pnpm exec electron-builder --win nsis portable --x64 --publish never
+          fi
+          ls -lh dist/*-x64-*.exe
+
+      - name: Save Electron build cache
+        if: steps.electron-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: ${{ steps.electron-cache.outputs.cache-primary-key }}
+
+      - name: Upload Windows x64 Setup installer
+        if: (inputs.package_type || 'both') != 'portable'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/*-x64-setup.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Windows x64 Portable executable
+        if: (inputs.package_type || 'both') != 'nsis'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/*-x64-portable.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish to GitHub Release
+        if: inputs.create_release == true || startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            VERSION="$(node -p "require('./package.json').version")"
+            SHORT_SHA="${GITHUB_SHA::7}"
+            TAG="v${VERSION}-win-x64-${SHORT_SHA}"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*-x64-*.exe --clobber
+          else
+            gh release create "$TAG" dist/*-x64-*.exe --title "Cherry Studio $TAG (Windows x64)" --notes "Automated Windows x64 build from commit \`${GITHUB_SHA}\`."
+          fi
