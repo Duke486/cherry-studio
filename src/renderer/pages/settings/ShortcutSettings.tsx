@@ -57,6 +57,7 @@ import type { PreferenceShortcutType } from '@shared/data/preference/preferenceT
 import type { SupportedPlatform } from '@shared/types/command'
 import type { ShortcutPreferenceKey } from '@shared/types/shortcut'
 import { type CommandId, findCommandDefinition, findKeybindingConflicts } from '@shared/utils/command'
+import { DEBLOAT_BLOCKED_COMMANDS } from '@shared/debloat'
 import {
   convertKeyToAccelerator,
   formatShortcutDisplay,
@@ -125,7 +126,10 @@ const ShortcutSettings: FC = () => {
   const savedShortcutPreferences = useCommandShortcutPreferences()
   const [savingNumberMode, setSavingNumberMode] = useState(false)
   const listedShortcuts = useMemo(
-    () => shortcuts.filter((shortcut) => !isNumberShortcut(shortcut.command)),
+    () =>
+      shortcuts.filter(
+        (shortcut) => !isNumberShortcut(shortcut.command) && !DEBLOAT_BLOCKED_COMMANDS.has(shortcut.command)
+      ),
     [shortcuts]
   )
   const recorderRefs = useRef<Record<string, HTMLButtonElement>>({})

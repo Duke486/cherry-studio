@@ -1,3 +1,5 @@
+import { DEBLOAT } from '@shared/debloat'
+
 import attachmentTool from './definitions/attachmentTool'
 import dictationTool from './definitions/dictationTool'
 import generateImageTool from './definitions/generateImageTool'
@@ -20,16 +22,14 @@ import type { ComposerToolScope, ToolContext, ToolDefinition } from './types'
  */
 export const BUILTIN_COMPOSER_TOOLS: ToolDefinition<any, any>[] = [
   attachmentTool,
-  dictationTool,
+  ...(DEBLOAT.DISABLE_VOICE ? [] : [dictationTool]),
   quickPhrasesTool,
   webSearchTool,
   knowledgeBaseTool,
   generateImageTool,
   slashCommandsTool,
-  permissionModeTool,
-  mcpStatusTool,
-  mcpPromptTool,
-  mcpResourceTool,
+  ...(DEBLOAT.DISABLE_WORK_AGENT ? [] : [permissionModeTool]),
+  ...(DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS ? [] : [mcpStatusTool, mcpPromptTool, mcpResourceTool]),
   noteReferenceTool
 ]
 

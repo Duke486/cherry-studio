@@ -6,6 +6,7 @@ import { session as electronSession } from 'electron'
 import { application } from '@application'
 import { loggerService } from '@logger'
 import { BaseService, DependsOn, type Disposable, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
+import { DEBLOAT } from '@shared/debloat'
 import { isAppRendererUrl } from '@main/core/security/validateSender'
 import { WindowType } from '@main/core/window/types'
 import { MediaKind } from '@main/services/mediaProtocol'
@@ -128,6 +129,7 @@ export class VoiceSessionService extends BaseService {
   private readonly inspections = new Map<Promise<unknown>, AbortController>()
 
   protected override async onInit(): Promise<void> {
+    if (DEBLOAT.DISABLE_VOICE) return
     const scratch = application.getPath('feature.voice.temp')
     await rm(scratch, { recursive: true, force: true })
     await mkdir(scratch, { recursive: true, mode: 0o700 })

@@ -49,6 +49,7 @@ import { toast } from '@renderer/services/toast'
 import { openExternalWebsite } from '@renderer/services/website'
 import { cn } from '@renderer/utils/style'
 import { UpgradeChannel } from '@shared/data/preference/preferenceTypes'
+import { DEBLOAT } from '@shared/debloat'
 import { DOCTOR_OPEN_QUERY_PARAM, type DoctorPanel } from '@shared/utils/doctor'
 
 import { settingsFlatDividerClassName, settingsFlatGroupClassName } from '../settingsStyles'
@@ -236,7 +237,7 @@ const AboutSettings: FC = () => {
         </SettingRow>
       </SettingGroup>
 
-      {(!isPortable || (appUpdateState.info && appUpdateState.available)) && (
+      {!DEBLOAT.DISABLE_AUTO_UPDATE_AND_ABOUT_JUNK && (!isPortable || (appUpdateState.info && appUpdateState.available)) && (
         <SettingGroup theme={theme} variant="plain" className={cn(settingsFlatGroupClassName, 'mt-6')}>
           <SettingRow>
             <SettingTitle role="heading" aria-level={2}>
@@ -332,35 +333,41 @@ const AboutSettings: FC = () => {
         </SettingGroup>
       )}
 
-      <SettingGroup theme={theme} variant="plain" className={settingsFlatGroupClassName}>
-        <SettingTitle role="heading" aria-level={2}>
-          {t('common.help')}
-        </SettingTitle>
-        <SettingDivider className={settingsFlatDividerClassName} />
-        <AboutLinkRow icon={Rss} title={t('settings.about.releases.title')} onAction={showReleases} internal />
-        <AboutLinkRow icon={BookOpen} title={t('docs.title')} onAction={onOpenDocs} />
-        <AboutLinkRow
-          icon={Globe}
-          title={t('settings.about.website.title')}
-          onAction={() =>
-            onOpenWebsite(i18n.language.startsWith('zh') ? 'https://cherryai.com.cn' : 'https://cherryai.com')
-          }
-        />
-        <AboutLinkRow
-          icon={Github}
-          title={t('settings.about.repository.title')}
-          onAction={() => onOpenWebsite('https://github.com/CherryHQ/cherry-studio')}
-        />
-        <AboutLinkRow icon={Building2} title={t('settings.about.enterprise.title')} onAction={showEnterprise} />
-        <AboutActionRow
-          icon={MessageSquareText}
-          title={t('settings.about.feedback.title')}
-          actionLabel={t('settings.about.feedback.button')}
-          onAction={() => setFeedbackOpen(true)}
-        />
-      </SettingGroup>
+      {!DEBLOAT.DISABLE_AUTO_UPDATE_AND_ABOUT_JUNK && (
+        <SettingGroup theme={theme} variant="plain" className={settingsFlatGroupClassName}>
+          <SettingTitle role="heading" aria-level={2}>
+            {t('common.help')}
+          </SettingTitle>
+          <SettingDivider className={settingsFlatDividerClassName} />
+          <AboutLinkRow icon={Rss} title={t('settings.about.releases.title')} onAction={showReleases} internal />
+          <AboutLinkRow icon={BookOpen} title={t('docs.title')} onAction={onOpenDocs} />
+          <AboutLinkRow
+            icon={Globe}
+            title={t('settings.about.website.title')}
+            onAction={() =>
+              onOpenWebsite(i18n.language.startsWith('zh') ? 'https://cherryai.com.cn' : 'https://cherryai.com')
+            }
+          />
+          <AboutLinkRow
+            icon={Github}
+            title={t('settings.about.repository.title')}
+            onAction={() => onOpenWebsite('https://github.com/CherryHQ/cherry-studio')}
+          />
+          <AboutLinkRow icon={Building2} title={t('settings.about.enterprise.title')} onAction={showEnterprise} />
+          {!DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK && (
+            <AboutActionRow
+              icon={MessageSquareText}
+              title={t('settings.about.feedback.title')}
+              actionLabel={t('settings.about.feedback.button')}
+              onAction={() => setFeedbackOpen(true)}
+            />
+          )}
+        </SettingGroup>
+      )}
 
-      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} settingsLayout />
+      {!DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK && (
+        <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} settingsLayout />
+      )}
     </SettingsContentColumn>
   )
 }

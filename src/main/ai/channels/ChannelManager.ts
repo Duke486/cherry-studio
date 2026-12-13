@@ -3,6 +3,7 @@ import { agentChannelService as channelService } from '@data/services/AgentChann
 import { agentService } from '@data/services/AgentService'
 import { loggerService } from '@logger'
 import { BaseService, DependsOn, type Disposable, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
+import { DEBLOAT } from '@shared/debloat'
 import { WindowType } from '@main/core/window/types'
 import { t } from '@main/i18n'
 import { isQrLoginChannel } from '@shared/data/api/schemas/agentChannels'
@@ -33,6 +34,7 @@ export class ChannelManager extends BaseService {
   private acceptingConnections = false
 
   protected async onReady(): Promise<void> {
+    if (DEBLOAT.DISABLE_WORK_AGENT) return
     this.registerDisposable(application.get('PowerService').onResume(() => this.handleSystemResume()))
     await this.start()
   }

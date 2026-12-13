@@ -26,6 +26,7 @@ import { startCherryCloudSubscription } from '@renderer/services/cherryCloudSubs
 import { openSettingsTab } from '@renderer/services/mainWindowNavigation'
 import { formatQuotaPercent, getLowestRemainingPercent } from '@renderer/utils/cherryCloudQuota'
 import { isEmoji } from '@renderer/utils/naming'
+import { DEBLOAT } from '@shared/debloat'
 
 import { AppearanceMenu } from './layout/AppearanceMenu'
 import { NotificationCenterButton } from './NotificationCenter'
@@ -50,7 +51,7 @@ export function UserAccountPanel({
     cancelLogin: handleCloudLoginCancel,
     isCancellingLogin,
     isAuthorizing
-  } = useCherryAccountSession()
+  } = useCherryAccountSession(!DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID)
   const isGlobalEdition = useAppEdition() === 'global'
   const showSubscribeDot = useCherryCloudSubscribeReminder()
   const isCloudSignedIn = cloudStatus?.phase === 'signed-in'
@@ -207,7 +208,7 @@ export function UserAccountPanel({
         </span>
         <ColFlex className="min-w-0 flex-1 gap-0">
           <span className="truncate font-medium text-[13px] text-foreground leading-[18px]">{accountDisplayName}</span>
-          {cloudSubtitle && cloudSubtitle !== accountDisplayName ? (
+          {!DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID && cloudSubtitle && cloudSubtitle !== accountDisplayName ? (
             <span role={cloudSubtitleRole} className="truncate text-muted-foreground text-xs leading-4">
               {cloudSubtitle}
             </span>
@@ -215,7 +216,7 @@ export function UserAccountPanel({
         </ColFlex>
       </DropdownMenuItem>
       <DropdownMenuSeparator />
-      {activePaidPlan ? (
+      {DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID ? null : activePaidPlan ? (
         <HoverCard openDelay={150} closeDelay={120}>
           <HoverCardTrigger asChild>{subscriptionRow}</HoverCardTrigger>
           <HoverCardContent side="right" align="start" sideOffset={8} className="w-64">
@@ -245,7 +246,7 @@ export function UserAccountPanel({
       />
       <AppearanceMenu onRequestClose={onRequestClose} />
       {children}
-      {cloudHeaderAction ? (
+      {!DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID && cloudHeaderAction ? (
         <DropdownMenuItem
           className="h-8 min-h-8 gap-2 py-0"
           disabled={cloudHeaderAction.loading}

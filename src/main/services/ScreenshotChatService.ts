@@ -6,6 +6,7 @@ import { app, BrowserWindow } from 'electron'
 import { application } from '@application'
 import { BaseService, DependsOn, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
 import { MediaKind } from '@main/services/mediaProtocol'
+import { DEBLOAT } from '@shared/debloat'
 import type { ScreenshotChatEventSchemas } from '@shared/ipc/schemas/screenshotChat'
 import type { WindowId } from '@shared/ipc/types'
 import type { ScreenshotResultData } from '@shared/types/screenshot'
@@ -29,6 +30,7 @@ export class ScreenshotChatService extends BaseService {
   private deliveries = new Map<string, Delivery>()
 
   protected onInit(): void {
+    if (DEBLOAT.DISABLE_SCREENSHOT) return
     const rememberWindow = (_event: Electron.Event, window: BrowserWindow) => {
       const id = application.get('WindowManager').getWindowId(window)
       if (id && this.targets.has(id)) this.lastWindowId = id
@@ -56,6 +58,7 @@ export class ScreenshotChatService extends BaseService {
   }
 
   async startCapture(sourceWindowId?: WindowId): Promise<void> {
+    if (DEBLOAT.DISABLE_SCREENSHOT) return
     const manager = application.get('WindowManager')
     const focused = BrowserWindow.getFocusedWindow()
     const windowId = sourceWindowId ?? (focused ? manager.getWindowId(focused) : this.lastWindowId)

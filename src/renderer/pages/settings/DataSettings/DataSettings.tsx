@@ -12,6 +12,7 @@ import {
   settingsSubmenuSectionTitleClassName
 } from '@renderer/pages/settings/settingsStyles'
 import type { AppRouter } from '@renderer/types/router'
+import { DEBLOAT_HIDDEN_DATA_PANELS } from '@shared/debloat'
 
 import { SettingsSubmenu, SettingsSubmenuItem } from '../SettingsSubmenu'
 import BasicDataSettings from './BasicDataSettings'
@@ -46,40 +47,47 @@ const DataSettings: FC = () => {
   // replace). Unknown values were already dropped by the route schema.
   const search = dataRouteApi.useSearch<AppRouter>()
   const rawPanel = typeof search.panel === 'string' ? search.panel : undefined
-  const panelParam = rawPanel && (DATA_PANEL_KEYS as readonly string[]).includes(rawPanel) ? rawPanel : undefined
+  const panelParam =
+    rawPanel &&
+    (DATA_PANEL_KEYS as readonly string[]).includes(rawPanel) &&
+    !DEBLOAT_HIDDEN_DATA_PANELS.has(rawPanel)
+      ? rawPanel
+      : undefined
   const menu = panelParam ?? DEFAULT_DATA_PANEL
 
-  const menuItems: DataMenuItem[] = [
-    { key: 'data', title: t('settings.data.data.title'), icon: <FolderCog size={16} /> },
-    { key: 'divider_1', isDivider: true, text: t('settings.data.divider.cloud_storage') },
-    { key: 'local_backup', title: t('settings.data.local.title'), icon: <FolderCog size={16} /> },
-    { key: 'webdav', title: t('settings.data.webdav.title'), icon: <CloudUpload size={16} /> },
-    { key: 'nutstore', title: t('settings.data.nutstore.title'), icon: <NutstoreIcon size={16} /> },
-    { key: 's3', title: t('settings.data.s3.title.label'), icon: <Server size={16} /> },
-    { key: 'divider_2', isDivider: true, text: t('settings.data.divider.import_settings') },
-    {
-      key: 'import_settings',
-      title: t('settings.data.import_settings.title'),
-      icon: <Import size={16} />
-    },
-    { key: 'divider_3', isDivider: true, text: t('settings.data.divider.export_settings') },
-    {
-      key: 'export_menu',
-      title: t('settings.data.export_menu.title'),
-      icon: <FolderInput size={16} />
-    },
-    {
-      key: 'markdown_export',
-      title: t('settings.data.markdown_export.title'),
-      icon: <FileText size={16} />
-    },
-    { key: 'divider_note_export', isDivider: true, text: t('settings.data.divider.note_export') },
-    { key: 'notion', title: t('settings.data.notion.title'), icon: <NotionIcon size={16} /> },
-    { key: 'yuque', title: t('settings.data.yuque.title'), icon: <BookOpen size={16} /> },
-    { key: 'joplin', title: t('settings.data.joplin.title'), icon: <JoplinIcon size={16} /> },
-    { key: 'obsidian', title: t('settings.data.obsidian.title'), icon: <ObsidianIcon size={16} /> },
-    { key: 'siyuan', title: t('settings.data.siyuan.title'), icon: <SiyuanIcon size={16} /> }
-  ]
+  const menuItems: DataMenuItem[] = (
+    [
+      { key: 'data', title: t('settings.data.data.title'), icon: <FolderCog size={16} /> },
+      { key: 'divider_1', isDivider: true, text: t('settings.data.divider.cloud_storage') },
+      { key: 'local_backup', title: t('settings.data.local.title'), icon: <FolderCog size={16} /> },
+      { key: 'webdav', title: t('settings.data.webdav.title'), icon: <CloudUpload size={16} /> },
+      { key: 'nutstore', title: t('settings.data.nutstore.title'), icon: <NutstoreIcon size={16} /> },
+      { key: 's3', title: t('settings.data.s3.title.label'), icon: <Server size={16} /> },
+      { key: 'divider_2', isDivider: true, text: t('settings.data.divider.import_settings') },
+      {
+        key: 'import_settings',
+        title: t('settings.data.import_settings.title'),
+        icon: <Import size={16} />
+      },
+      { key: 'divider_3', isDivider: true, text: t('settings.data.divider.export_settings') },
+      {
+        key: 'export_menu',
+        title: t('settings.data.export_menu.title'),
+        icon: <FolderInput size={16} />
+      },
+      {
+        key: 'markdown_export',
+        title: t('settings.data.markdown_export.title'),
+        icon: <FileText size={16} />
+      },
+      { key: 'divider_note_export', isDivider: true, text: t('settings.data.divider.note_export') },
+      { key: 'notion', title: t('settings.data.notion.title'), icon: <NotionIcon size={16} /> },
+      { key: 'yuque', title: t('settings.data.yuque.title'), icon: <BookOpen size={16} /> },
+      { key: 'joplin', title: t('settings.data.joplin.title'), icon: <JoplinIcon size={16} /> },
+      { key: 'obsidian', title: t('settings.data.obsidian.title'), icon: <ObsidianIcon size={16} /> },
+      { key: 'siyuan', title: t('settings.data.siyuan.title'), icon: <SiyuanIcon size={16} /> }
+    ] as DataMenuItem[]
+  ).filter((item) => item.isDivider || !DEBLOAT_HIDDEN_DATA_PANELS.has(item.key))
 
   return (
     <RowFlex className="flex-1">

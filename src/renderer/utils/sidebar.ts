@@ -5,6 +5,10 @@ import {
   type SidebarShortcutItem,
   type SidebarShortcutTarget
 } from '@shared/data/preference/preferenceTypes'
+import {
+  DEBLOAT_HIDDEN_SHORTCUT_PROVIDERS,
+  DEBLOAT_HIDDEN_SIDEBAR_APPS
+} from '@shared/debloat'
 import { CONVERSATION_ROUTES, conversationRouteUrl } from '@shared/utils/conversationRoute'
 
 /**
@@ -279,7 +283,17 @@ export function normalizeSidebarShortcutItems(values: readonly unknown[] | undef
 }
 
 export function getVisibleSidebarShortcutItems(values: readonly unknown[] | undefined): SidebarShortcutItem[] {
-  return normalizeSidebarShortcutItems(values).filter(isSidebarShortcutItem)
+  return normalizeSidebarShortcutItems(values).filter((item): item is SidebarShortcutItem => {
+    if (!isSidebarShortcutItem(item)) return false
+    if (DEBLOAT_HIDDEN_SHORTCUT_PROVIDERS.has(item.target.locator.providerId)) return false
+    if (
+      item.target.locator.providerId === SIDEBAR_SHORTCUT_PROVIDER_IDS.APP &&
+      DEBLOAT_HIDDEN_SIDEBAR_APPS.has(item.target.locator.resourceId)
+    ) {
+      return false
+    }
+    return true
+  })
 }
 
 function isBuiltInAppShortcutTarget(target: SidebarShortcutTarget): target is SidebarShortcutTarget & {
@@ -408,13 +422,13 @@ export function getOrderedLaunchpadApps(stored: readonly string[] | undefined): 
   const ordered: SidebarAppId[] = []
 
   for (const id of stored ?? []) {
-    if (isSidebarAppId(id) && !seen.has(id)) {
+    if (isSidebarAppId(id) && !DEBLOAT_HIDDEN_SIDEBAR_APPS.has(id) && !seen.has(id)) {
       seen.add(id)
       ordered.push(id)
     }
   }
   for (const id of SIDEBAR_FAVORITE_ORDER) {
-    if (!seen.has(id)) {
+    if (!DEBLOAT_HIDDEN_SIDEBAR_APPS.has(id) && !seen.has(id)) {
       seen.add(id)
       if (id === 'marketplace' && ordered.includes('paintings')) {
         ordered.splice(ordered.indexOf('paintings') + 1, 0, id)

@@ -22,6 +22,7 @@ import {
 } from '@main/core/lifecycle'
 import { t } from '@main/i18n'
 import { desktopRegionService } from '@main/services/DesktopRegionService'
+import { DEBLOAT } from '@shared/debloat'
 import { CHERRY_CLOUD_MODEL_GROUP, CHERRY_CLOUD_PROVIDER_ID } from '@shared/data/presets/cherryai'
 import {
   createUniqueModelId,
@@ -297,6 +298,7 @@ export class CherryCloudService extends BaseService {
   } | null = null
 
   protected async onInit(): Promise<void> {
+    if (DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID) return
     this.lifecycleGeneration += 1
     this.registerDisposable(() => {
       this.authorizationOperation?.controller.abort()

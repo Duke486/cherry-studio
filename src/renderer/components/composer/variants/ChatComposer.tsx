@@ -59,6 +59,7 @@ import { canEditAssistantMessageParts } from '@renderer/utils/message/partsHelpe
 import { isOpenAIWebSearchModel, resolveReasoningEffortForModel } from '@renderer/utils/model'
 import type { ComposerChatTarget, ComposerQueuedMessagePayload } from '@shared/ai/transport'
 import { isManagedCherryCloudModel } from '@shared/data/presets/cherryai'
+import { DEBLOAT } from '@shared/debloat'
 import { OPENAI_CODEX_PROVIDER_ID } from '@shared/data/presets/codex'
 import type { KnowledgeBase } from '@shared/data/types/knowledge'
 import type { CherryMessagePart } from '@shared/data/types/message'
@@ -589,7 +590,7 @@ const ChatComposerInner = ({
   const editingOriginalFilePartsByTokenIdRef = useRef(new Map<string, ComposerFilePart>())
   const restoredEditingSessionIdRef = useRef<number | null>(null)
   const isSavingEdit = savingEditingSessionId === editingMessageForCurrentTopic?.editingSessionId
-  const { screenshotEnabled, startScreenshot } = useScreenshotChat({
+  const { screenshotEnabled: rawScreenshotEnabled, startScreenshot } = useScreenshotChat({
     scopeKey: streamScopeKey,
     editingId: editingMessageForCurrentTopic?.editingSessionId,
     active: layerActive,
@@ -997,7 +998,9 @@ const ChatComposerInner = ({
     useMentionedModelSelector && !isMentionedModelSelectorLocked && mentionedModelSelectorValue.length === 0
       ? t('code.model_required')
       : undefined
-  const quotaExhaustion = useCherryCloudQuotaExhaustion(effectiveSubmittedModel)
+  const screenshotEnabled = DEBLOAT.DISABLE_SCREENSHOT ? false : rawScreenshotEnabled
+  const rawQuotaExhaustion = useCherryCloudQuotaExhaustion(effectiveSubmittedModel)
+  const quotaExhaustion = DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID ? null : rawQuotaExhaustion
   const quotaBlocksSend = !!quotaExhaustion && quotaExhaustion.reason !== 'unknown'
   const isModelUnavailable = !missingAssistantMessage && !runtimeModelPending && !hasEffectiveSubmittedModels
 
@@ -1426,13 +1429,17 @@ const ChatComposerInner = ({
             }
           ]
         : []),
-      {
-        id: ComposerPanelSymbol.McpStatus,
-        label: 'MCP',
-        icon: <McpLogo width={18} height={18} aria-hidden />,
-        active: mcpToolbarActive,
-        onSelect: openChatMcpStatusPanel
-      }
+      ...(!DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS
+        ? [
+            {
+              id: ComposerPanelSymbol.McpStatus,
+              label: 'MCP',
+              icon: <McpLogo width={18} height={18} aria-hidden />,
+              active: mcpToolbarActive,
+              onSelect: openChatMcpStatusPanel
+            }
+          ]
+        : [])
     ],
     [
       addNewTopic,
@@ -2137,7 +2144,7 @@ const ChatComposerInner = ({
           onMentionedModelSelectorRestore={handleMentionedModelSelectorRestore}
         />
         <ChatComposerContextUsage usage={contextUsage} />
-        <ComposerDictationButton inputAdapter={inputAdapter} />
+        {!DEBLOAT.DISABLE_VOICE && <ComposerDictationButton inputAdapter={inputAdapter} />}
       </>
     ),
     [

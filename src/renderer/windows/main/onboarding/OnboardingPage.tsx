@@ -41,6 +41,7 @@ import { isWin } from '@renderer/utils/platform'
 import { isProtectedBuiltinAgentRole } from '@shared/ai/builtinAgent'
 import type { OnboardingProviderSetupStatus } from '@shared/data/preference/preferenceTypes'
 import { CHERRYAI_DEFAULT_UNIQUE_MODEL_ID, isManagedCherryProviderId } from '@shared/data/presets/cherryai'
+import { DEBLOAT } from '@shared/debloat'
 import type { Model, UniqueModelId } from '@shared/data/types/model'
 import type { CherryCloudStatus } from '@shared/ipc/schemas/cherryCloud'
 import { LATEST_PRIVACY_POLICY_VERSION } from '@shared/utils/constants'
@@ -97,7 +98,7 @@ export default function OnboardingPage({
   const [showCherryInKeySetup, setShowCherryInKeySetup] = useState(false)
   const [isCompleting, setIsCompleting] = useState(false)
   const [isUpdatingPrivacy, setIsUpdatingPrivacy] = useState(false)
-  const [privacyAccepted, setPrivacyAccepted] = useState(true)
+  const [privacyAccepted, setPrivacyAccepted] = useState(!DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK)
   const [showNoCloudModelsDialog, setShowNoCloudModelsDialog] = useState(false)
   const loginAttemptRef = useRef(0)
   const loginLoadingTimeoutRef = useRef<number | null>(null)
@@ -432,7 +433,7 @@ export default function OnboardingPage({
       <div className="flex min-h-0 flex-1 px-2 pb-2">
         <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[12px] border-[0.5px] border-border bg-background">
           <div className="relative min-h-0 flex-1 overflow-hidden">
-            {step === 'welcome' && (
+            {step === 'welcome' && !DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK && (
               <div className="flex h-full w-full items-center justify-center px-6 pb-20">
                 <div className="flex w-full max-w-[420px] flex-col items-center">
                   <img src={AppLogo} alt="Cherry Studio" className="size-16 rounded-xl" />
@@ -441,46 +442,50 @@ export default function OnboardingPage({
                     <p className="m-0 text-sm text-muted-foreground">{t('onboarding.welcome.subtitle')}</p>
                   </div>
                   <div className="mt-8 flex w-full flex-col gap-3">
-                    <Button
-                      type="button"
-                      size="lg"
-                      className="h-11 w-full rounded-xl"
-                      loading={isPrimaryLoginPending}
-                      disabled={
-                        isUpdatingPrivacy || (shouldUseCherryAccountLogin && cloudStatus?.phase === 'signed-in')
-                      }
-                      onClick={() =>
-                        void runAfterPrivacyChoice(
-                          shouldUseCherryAccountLogin ? handleCherryCloudLogin : handleCherryInLogin
-                        )
-                      }>
-                      {!isPrimaryLoginPending && <LogIn size={16} />}
-                      {primaryLoginLabel}
-                    </Button>
-                    {!shouldUseCherryAccountLogin && showCherryInKeySetup ? (
-                      <div className="flex flex-col items-center gap-2 text-center">
-                        <p className="text-sm text-muted-foreground">
-                          {t('settings.provider.oauth.cherryIn.missing_keys')}
-                        </p>
-                        <Button variant="link" onClick={() => void openExternalWebsite(CHERRYIN_API_KEY_URL)}>
-                          {t('settings.provider.get_api_key')}
+                    {!DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID && (
+                      <>
+                        <Button
+                          type="button"
+                          size="lg"
+                          className="h-11 w-full rounded-xl"
+                          loading={isPrimaryLoginPending}
+                          disabled={
+                            isUpdatingPrivacy || (shouldUseCherryAccountLogin && cloudStatus?.phase === 'signed-in')
+                          }
+                          onClick={() =>
+                            void runAfterPrivacyChoice(
+                              shouldUseCherryAccountLogin ? handleCherryCloudLogin : handleCherryInLogin
+                            )
+                          }>
+                          {!isPrimaryLoginPending && <LogIn size={16} />}
+                          {primaryLoginLabel}
                         </Button>
-                      </div>
-                    ) : null}
-                    {shouldUseCherryAccountLogin && cloudStatus?.phase === 'authorizing' ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="lg"
-                        className="h-11 w-full rounded-xl"
-                        loading={isCancellingCloudLogin}
-                        onClick={() => void handleCherryCloudLoginCancel()}>
-                        {t('common.cancel')}
-                      </Button>
-                    ) : null}
+                        {!shouldUseCherryAccountLogin && showCherryInKeySetup ? (
+                          <div className="flex flex-col items-center gap-2 text-center">
+                            <p className="text-sm text-muted-foreground">
+                              {t('settings.provider.oauth.cherryIn.missing_keys')}
+                            </p>
+                            <Button variant="link" onClick={() => void openExternalWebsite(CHERRYIN_API_KEY_URL)}>
+                              {t('settings.provider.get_api_key')}
+                            </Button>
+                          </div>
+                        ) : null}
+                        {shouldUseCherryAccountLogin && cloudStatus?.phase === 'authorizing' ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="lg"
+                            className="h-11 w-full rounded-xl"
+                            loading={isCancellingCloudLogin}
+                            onClick={() => void handleCherryCloudLoginCancel()}>
+                            {t('common.cancel')}
+                          </Button>
+                        ) : null}
+                      </>
+                    )}
                     <Button
                       type="button"
-                      variant="outline"
+                      variant={DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID ? 'default' : 'outline'}
                       size="lg"
                       className="h-11 w-full rounded-xl"
                       disabled={isUpdatingPrivacy}
@@ -574,7 +579,7 @@ export default function OnboardingPage({
             )}
           </div>
 
-          {step === 'welcome' && (
+          {step === 'welcome' && !DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK && (
             <div className="nodrag flex shrink-0 justify-center px-6 py-3">
               <ControlRow
                 as="div"

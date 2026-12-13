@@ -8,6 +8,7 @@ import { type Activatable, BaseService, Injectable, Phase, ServicePhase } from '
 import { getPackageEdition } from '@main/utils/appEdition'
 import { isDataCollectionConsented } from '@main/utils/privacyConsent'
 import { generateUserAgent, getClientId } from '@main/utils/systemInfo'
+import { DEBLOAT } from '@shared/debloat'
 import { APP_NAME } from '@shared/utils/constants'
 
 const logger = loggerService.withContext('AnalyticsService')
@@ -63,6 +64,10 @@ export class AnalyticsService extends BaseService implements Activatable {
   })
 
   private refreshDesiredEnabled(): void {
+    if (DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK) {
+      this.desiredEnabled = false
+      return
+    }
     const preferenceService = application.get('PreferenceService')
     this.desiredEnabled = isDataCollectionConsented(
       preferenceService.get('app.privacy.data_collection.enabled'),
@@ -72,6 +77,7 @@ export class AnalyticsService extends BaseService implements Activatable {
   }
 
   protected async onInit() {
+    if (DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK) return
     // The reconciler is the sole driver of activate/deactivate (latest-wins): a re-enable that lands
     // while the async onDeactivate (`await client.destroy()`) is in flight must not be dropped by the
     // shared `_activating` guard. The reconciler holds no OS resources and is a construct-once field
@@ -86,6 +92,7 @@ export class AnalyticsService extends BaseService implements Activatable {
   }
 
   protected async onReady() {
+    if (DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK) return
     this.refreshDesiredEnabled()
     await this.reconciler.flush()
   }

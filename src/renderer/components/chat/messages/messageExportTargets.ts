@@ -1,4 +1,5 @@
 import type { MessageExportTarget } from '@renderer/types/messageExport'
+import { DEBLOAT } from '@shared/debloat'
 
 import type { MessageListActions, MessageMenuExportOptions } from './types'
 
@@ -74,4 +75,4 @@ export const messageExportTargets: {
     commandId: 'message.exportSiyuan',
     action: 'exportToSiyuan'
   }
-]
+].filter((item) => !(DEBLOAT.DISABLE_YUQUE && item.target === 'yuque'))

@@ -8,6 +8,7 @@ import { application } from '@application'
 import { loggerService } from '@logger'
 import { DIAGNOSTICS_ENABLED } from '@main/core/diagnostics'
 import { BaseService, DependsOn, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
+import { DEBLOAT } from '@shared/debloat'
 import { isDev, isMac, isWin } from '@main/core/platform'
 import { WindowType } from '@main/core/window/types'
 import { t } from '@main/i18n'
@@ -165,6 +166,7 @@ export class ScreenshotOverlayService extends BaseService {
   private latestOcrToken: symbol | null = null
 
   protected onInit(): void {
+    if (DEBLOAT.DISABLE_SCREENSHOT) return
     const windowManager = application.get('WindowManager')
     this.registerDisposable(
       windowManager.onWindowCreatedByType(WindowType.Screenshot, ({ id, window }) => {
@@ -238,6 +240,7 @@ export class ScreenshotOverlayService extends BaseService {
       dispose: () => void
     }
   ): Promise<void> {
+    if (DEBLOAT.DISABLE_SCREENSHOT) return
     // `capturing` carries the guard across the capture await, during which
     // `overlayWindowIds` is still empty and a second hotkey press would otherwise pass.
     if (this.capturing || this.overlayWindowIds.length > 0) return

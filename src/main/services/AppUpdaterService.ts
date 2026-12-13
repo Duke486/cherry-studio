@@ -23,6 +23,7 @@ import { IpcError, IpcErrorCode } from '@shared/ipc/errors/IpcError'
 import type { AppUpdaterNotAvailablePayload } from '@shared/ipc/schemas/app'
 import type { OutputFor } from '@shared/ipc/types'
 import type { FailureFacts } from '@shared/types/errorReporting'
+import { DEBLOAT } from '@shared/debloat'
 import { APP_NAME } from '@shared/utils/constants'
 import { isCancellation } from '@shared/utils/errorReporting'
 import {
@@ -142,6 +143,7 @@ export class AppUpdaterService extends BaseService {
   private updateCheckFailures = 0
 
   protected async onInit(): Promise<void> {
+    if (DEBLOAT.DISABLE_AUTO_UPDATE_AND_ABOUT_JUNK) return
     autoUpdater.logger = logger as Logger
     // Packaged builds use app-update.yml generated from electron-builder.yml;
     // development uses the repository's dev-app-update.yml.
@@ -176,6 +178,7 @@ export class AppUpdaterService extends BaseService {
   }
 
   protected async onAllReady(): Promise<void> {
+    if (DEBLOAT.DISABLE_AUTO_UPDATE_AND_ABOUT_JUNK) return
     application.get('PowerService').registerShutdownHandler(() => {
       autoUpdater.autoDownload = false
     })

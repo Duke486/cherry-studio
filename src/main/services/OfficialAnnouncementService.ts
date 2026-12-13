@@ -4,6 +4,7 @@ import * as z from 'zod'
 import { application } from '@application'
 import { loggerService } from '@logger'
 import { BaseService, DependsOn, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
+import { DEBLOAT } from '@shared/debloat'
 import { announcementPlainText } from '@shared/utils/announcementMarkdown'
 
 const logger = loggerService.withContext('OfficialAnnouncementService')
@@ -44,6 +45,7 @@ export class OfficialAnnouncementService extends BaseService {
   private removeFocusListeners?: () => void
 
   protected onInit(): void {
+    if (DEBLOAT.DISABLE_NOTIFICATION_ADS) return
     const preferences = application.get('PreferenceService')
     this.registerDisposable(() => this.cancel())
     this.registerDisposable(
@@ -54,6 +56,7 @@ export class OfficialAnnouncementService extends BaseService {
   }
 
   protected onAllReady(): void {
+    if (DEBLOAT.DISABLE_NOTIFICATION_ADS) return
     this.ready = true
     this.configure()
   }

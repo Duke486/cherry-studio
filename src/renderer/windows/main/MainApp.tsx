@@ -34,6 +34,7 @@ import { registerImageModeChooser } from '@renderer/services/imageExportModeChoo
 import { getSidebarDefaultLandingUrl } from '@renderer/utils/sidebar'
 import { WindowFileEditRecovery } from '@renderer/windows/WindowFileEditRecovery'
 import type { Tab } from '@shared/data/cache/cacheValueTypes'
+import { DEBLOAT } from '@shared/debloat'
 
 import { useAppUpdateHandler } from './hooks/useAppUpdateHandler'
 import { useAutoBackupEvents } from './hooks/useAutoBackupEvents'
@@ -92,6 +93,16 @@ function BootFallback(): React.ReactElement {
 //
 // Headless: it runs hooks and renders nothing. The popup/toast hosts are explicit
 // siblings in the App JSX below, so a window's host composition is visible there.
+function AppUpdateRuntime(): null {
+  useAppUpdateHandler()
+  return null
+}
+
+function CherryCloudReminderRuntime(): null {
+  useCherryCloudSubscriptionReminder()
+  return null
+}
+
 function MainWindowRuntime(): null {
   useWindowRuntime()
   useAutoReadPreferenceSync()
@@ -106,11 +117,9 @@ function MainWindowRuntime(): null {
     )
   }, [])
 
-  useAppUpdateHandler()
   useAutoBackupEvents()
   useStorageMonitorNotification()
   useTopicNamingErrorNotification()
-  useCherryCloudSubscriptionReminder()
 
   return null
 }
@@ -122,7 +131,8 @@ export function MainWindowContent(): React.ReactElement {
   const sidebarShortcutRegistry = useMemo(() => new SidebarShortcutRegistry(CORE_SIDEBAR_SHORTCUT_PROVIDERS), [])
   const privacyUpdateRequired = useIsPrivacyUpdateRequired()
   // Onboarding collects privacy consent itself, so the gate only owns the window afterwards.
-  const privacyGateOpen = providerSetupStatus !== 'pending' && privacyUpdateRequired
+  const privacyGateOpen =
+    !DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK && providerSetupStatus !== 'pending' && privacyUpdateRequired
 
   const initialDefaultTab = useMemo<Tab>(
     () => ({
@@ -152,14 +162,18 @@ export function MainWindowContent(): React.ReactElement {
             </>
           )}
           <MainWindowRuntime />
+          {!DEBLOAT.DISABLE_AUTO_UPDATE_AND_ABOUT_JUNK && <AppUpdateRuntime />}
+          {!DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID && <CherryCloudReminderRuntime />}
           <ConversationNotificationRuntime />
-          <McpInteractionHost />
+          {!DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS && <McpInteractionHost />}
           <PopupHost />
           <ToastHost />
           <WindowFileEditRecovery />
-          <DictationShortcutHost />
-          <VoicePlaybackHost />
-          {providerSetupStatus === 'pending' ? null : <PrivacyPolicyUpdateGate />}
+          {!DEBLOAT.DISABLE_VOICE && <DictationShortcutHost />}
+          {!DEBLOAT.DISABLE_VOICE && <VoicePlaybackHost />}
+          {DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK || providerSetupStatus === 'pending' ? null : (
+            <PrivacyPolicyUpdateGate />
+          )}
         </MandatoryGateProvider>
       </SidebarShortcutRegistryProvider>
     </TabsProvider>

@@ -31,6 +31,7 @@ import { type Activatable, BaseService, DependsOn, Injectable, Phase, ServicePha
 import { isMac, isWin } from '@main/core/platform'
 import { isAppRendererUrl } from '@main/core/security/validateSender'
 import { WindowType } from '@main/core/window/types'
+import { DEBLOAT } from '@shared/debloat'
 
 import { isSafeExternalUrl } from '../utils/externalUrlSafety'
 
@@ -123,6 +124,7 @@ export class QuickAssistantService extends BaseService implements Activatable {
   private mainWindowRef: BrowserWindow | null = null
 
   protected async onInit() {
+    if (DEBLOAT.DISABLE_QUICK_ASSISTANT) return
     this.subscribeMainWindowLifecycle()
 
     // Attach per-instance behavior to each fresh QuickAssistant window. Fires exactly
@@ -149,6 +151,7 @@ export class QuickAssistantService extends BaseService implements Activatable {
   }
 
   protected async onReady() {
+    if (DEBLOAT.DISABLE_QUICK_ASSISTANT) return
     const preferenceService = application.get('PreferenceService')
     if (preferenceService.get('feature.quick_assistant.enabled')) {
       await this.activate()
@@ -367,6 +370,7 @@ export class QuickAssistantService extends BaseService implements Activatable {
   }
 
   public showQuickAssistant() {
+    if (DEBLOAT.DISABLE_QUICK_ASSISTANT) return
     // Activation state is the single source of truth: when the feature preference is
     // enabled, the service is activated and the window exists; when disabled, we simply
     // bail. The preference subscription in onInit keeps these in lockstep.

@@ -12,6 +12,7 @@ import { getNormalizedExecutablePath } from '@main/core/preboot/userDataLocation
 import { t } from '@main/i18n'
 import { getApplicationId } from '@main/utils/appEdition'
 import { isRunningWindowsExecutableSigned } from '@main/utils/windowsExecutableSignature'
+import { DEBLOAT } from '@shared/debloat'
 
 import icon from '../../../build/tray_icon.png?asset'
 import iconDark from '../../../build/tray_icon_dark.png?asset'
@@ -86,7 +87,8 @@ export class TrayService extends BaseService implements Activatable {
 
     this.tray.on('click', () => {
       const preferenceService = application.get('PreferenceService')
-      const quickAssistantEnabled = preferenceService.get('feature.quick_assistant.enabled')
+      const quickAssistantEnabled =
+        !DEBLOAT.DISABLE_QUICK_ASSISTANT && preferenceService.get('feature.quick_assistant.enabled')
       const clickTrayToShowQuickAssistant = preferenceService.get('feature.quick_assistant.click_tray_to_show')
 
       if (quickAssistantEnabled && clickTrayToShowQuickAssistant) {
@@ -107,7 +109,8 @@ export class TrayService extends BaseService implements Activatable {
 
   private updateContextMenu() {
     const preferenceService = application.get('PreferenceService')
-    const quickAssistantEnabled = preferenceService.get('feature.quick_assistant.enabled')
+    const quickAssistantEnabled =
+      !DEBLOAT.DISABLE_QUICK_ASSISTANT && preferenceService.get('feature.quick_assistant.enabled')
     const selectionAssistantEnabled = preferenceService.get('feature.selection.enabled')
 
     const template = [
@@ -119,14 +122,15 @@ export class TrayService extends BaseService implements Activatable {
         label: t('tray.show_quick_assistant'),
         click: () => application.get('QuickAssistantService').showQuickAssistant()
       },
-      (isWin || isMac) && {
-        label: t('selection.name') + (selectionAssistantEnabled ? ' - On' : ' - Off'),
-        click: () => {
-          application.get('SelectionService').toggleEnabled()
-          this.updateContextMenu()
-        }
-      },
-      ...this.computerUseMenu(),
+      !DEBLOAT.DISABLE_SELECTION_ASSISTANT &&
+        (isWin || isMac) && {
+          label: t('selection.name') + (selectionAssistantEnabled ? ' - On' : ' - Off'),
+          click: () => {
+            application.get('SelectionService').toggleEnabled()
+            this.updateContextMenu()
+          }
+        },
+      ...(DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS ? [] : this.computerUseMenu()),
       { type: 'separator' },
       {
         label: t('tray.quit'),

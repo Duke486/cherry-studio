@@ -17,6 +17,7 @@ import { jobService } from '@data/services/JobService'
 import { loggerService } from '@logger'
 import { createInFlightWorkTracker } from '@main/core/concurrency/inFlightWork'
 import { BaseService, DependsOn, type Disposable, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
+import { DEBLOAT } from '@shared/debloat'
 import { isHeartbeatEnabled } from '@shared/ai/agentHeartbeat'
 import type { ScheduledTaskEntity } from '@shared/data/api/schemas/agents'
 import {
@@ -196,6 +197,7 @@ export class AgentJobsService extends BaseService {
   }
 
   protected async onInit(): Promise<void> {
+    if (DEBLOAT.DISABLE_WORK_AGENT) return
     // A restart re-runs onInit on the same instance after onStop set the gate,
     // so clear it here or every event producer stays dead for the new lifetime.
     this.isShuttingDown = false
@@ -229,6 +231,7 @@ export class AgentJobsService extends BaseService {
   }
 
   protected override onAllReady(): void {
+    if (DEBLOAT.DISABLE_WORK_AGENT) return
     // Startup repair pass for migrated rows and producer-less agents (#19203) —
     // scheduled, not run: onAllReady is fire-and-forget for the framework.
     const handle = setTimeout(() => {

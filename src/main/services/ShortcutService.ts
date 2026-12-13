@@ -23,6 +23,7 @@ import {
   resolveCommandByKeybinding,
   resolveCommandKeybinding
 } from '@shared/utils/command'
+import { DEBLOAT_BLOCKED_COMMANDS } from '@shared/debloat'
 import { getShortcutBindingFromKeyboardEvent } from '@shared/utils/shortcut'
 
 const logger = loggerService.withContext('ShortcutService')
@@ -33,7 +34,9 @@ type RegisteredShortcut = {
   window: BrowserWindow
 }
 
-const mainKeybindings = REGISTERED_KEYBINDINGS.filter((rule) => rule.scope !== 'renderer')
+const mainKeybindings = REGISTERED_KEYBINDINGS.filter(
+  (rule) => rule.scope !== 'renderer' && !DEBLOAT_BLOCKED_COMMANDS.has(rule.command)
+)
 
 const relevantKeybindings = mainKeybindings.filter(
   (rule) =>

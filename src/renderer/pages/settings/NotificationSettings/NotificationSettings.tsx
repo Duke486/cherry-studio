@@ -22,6 +22,7 @@ import {
 import { toast } from '@renderer/services/toast'
 import type { NotificationSource } from '@renderer/types/notification'
 import { cn } from '@renderer/utils/style'
+import { DEBLOAT } from '@shared/debloat'
 
 const logger = loggerService.withContext('NotificationSettings')
 
@@ -73,7 +74,9 @@ const NotificationSettings: FC = () => {
           {t('settings.notification.center')}
         </SettingTitle>
         <SettingDivider className={settingsFlatDividerClassName} />
-        {(['system', 'usage', 'official'] as const).map((category) => (
+        {(['system', 'usage', 'official'] as const)
+          .filter((category) => !(DEBLOAT.DISABLE_NOTIFICATION_ADS && category === 'official'))
+          .map((category) => (
           <Fragment key={category}>
             <SettingRow id={`setting-notifications-${category}-center`} className="scroll-mt-6">
               <SettingRowTitle>{categoryLabels[category]}</SettingRowTitle>
@@ -202,15 +205,19 @@ const NotificationSettings: FC = () => {
           />
         </SettingRow>
         <SettingDivider className={settingsFlatDividerClassName} />
-        <SettingRow id="setting-notifications-update-notification" className="scroll-mt-6">
-          <SettingRowTitle>{t('settings.notification.update')}</SettingRowTitle>
-          <Switch
-            aria-label={t('settings.notification.update')}
-            checked={notificationSettings.update}
-            onCheckedChange={(v) => handleNotificationChange('update', v)}
-          />
-        </SettingRow>
-        <SettingDivider className={settingsFlatDividerClassName} />
+        {!DEBLOAT.DISABLE_AUTO_UPDATE_AND_ABOUT_JUNK && (
+          <>
+            <SettingRow id="setting-notifications-update-notification" className="scroll-mt-6">
+              <SettingRowTitle>{t('settings.notification.update')}</SettingRowTitle>
+              <Switch
+                aria-label={t('settings.notification.update')}
+                checked={notificationSettings.update}
+                onCheckedChange={(v) => handleNotificationChange('update', v)}
+              />
+            </SettingRow>
+            <SettingDivider className={settingsFlatDividerClassName} />
+          </>
+        )}
         <SettingRow id="setting-notifications-mini-app-notification" className="scroll-mt-6">
           <SettingRowTitle>{t('settings.notification.mini_app')}</SettingRowTitle>
           <Switch

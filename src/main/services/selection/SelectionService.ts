@@ -17,6 +17,7 @@ import { type Activatable, BaseService, Injectable, Phase, ServicePhase } from '
 import { isDev, isLinux, isMac, isWin } from '@main/core/platform'
 import { WindowType } from '@main/core/window/types'
 import { getApplicationId } from '@main/utils/appEdition'
+import { DEBLOAT } from '@shared/debloat'
 import { SelectionTriggerMode } from '@shared/data/preference/preferenceTypes'
 import { isAgentSelectionAction, type SelectionAction, type SelectionActionSession } from '@shared/types/selection'
 
@@ -261,6 +262,7 @@ export class SelectionService extends BaseService implements Activatable {
   }
 
   protected async onInit(): Promise<void> {
+    if (DEBLOAT.DISABLE_SELECTION_ASSISTANT) return
     const wm = application.get('WindowManager')
 
     const actionWindowListeners = new Map<string, () => void>()
@@ -353,6 +355,7 @@ export class SelectionService extends BaseService implements Activatable {
   }
 
   protected onAllReady(): void {
+    if (DEBLOAT.DISABLE_SELECTION_ASSISTANT) return
     const preferenceService = application.get('PreferenceService')
     if (!preferenceService.get('feature.selection.enabled')) {
       this.logInfo('Selection feature disabled, skipping selection-hook module loading')
@@ -538,6 +541,7 @@ export class SelectionService extends BaseService implements Activatable {
    * Will sync the new enabled store to all renderer windows
    */
   public toggleEnabled(enabled?: boolean): void {
+    if (DEBLOAT.DISABLE_SELECTION_ASSISTANT) return
     const preferenceService = application.get('PreferenceService')
     const newEnabled = enabled === undefined ? !preferenceService.get('feature.selection.enabled') : enabled
 

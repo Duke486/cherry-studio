@@ -775,7 +775,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'app.computer_use.agent_control.global_input': false,
     'app.computer_use.approved_apps': [],
     'app.developer_mode.enabled': false,
-    'app.dist.auto_update.enabled': true,
+    'app.dist.auto_update.enabled': false,
     'app.dist.test_plan.channel': PreferenceTypes.UpgradeChannel.LATEST,
     'app.dist.test_plan.enabled': false,
     'app.fetch.allow_private_network': true,
@@ -784,7 +784,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'app.logs.retention_days': 30,
     'app.notification.assistant.enabled': false,
     'app.notification.backup.enabled': false,
-    'app.notification.center.official.enabled': true,
+    'app.notification.center.official.enabled': false,
     'app.notification.center.system.enabled': true,
     'app.notification.center.usage.enabled': true,
     'app.notification.completion_sound.enabled': false,
@@ -796,7 +796,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'app.notification.usage.os.enabled': false,
     'app.onboarding.provider_setup.status': 'pending',
     'app.power.prevent_sleep_when_busy': false,
-    'app.privacy.data_collection.enabled': true,
+    'app.privacy.data_collection.enabled': false,
     'app.privacy.policy_version': '',
     'app.proxy.bypass_rules': '',
     'app.proxy.mode': 'system',
@@ -933,7 +933,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'data.export.menus.obsidian': true,
     'data.export.menus.plain_text': true,
     'data.export.menus.siyuan': true,
-    'data.export.menus.yuque': true,
+    'data.export.menus.yuque': false,
     'data.integration.joplin.export_reasoning': false,
     'data.integration.joplin.token': '',
     'data.integration.joplin.url': '',
@@ -1035,7 +1035,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'feature.voice.auto_read.disclosure_confirmed': false,
     'feature.voice.auto_read.enabled': false,
     'feature.voice.dictation.hold_shortcut': 'AltLeft',
-    'feature.voice.dictation.mouse_hold_enabled': true,
+    'feature.voice.dictation.mouse_hold_enabled': false,
     'feature.voice.dictation.toggle_shortcut': 'AltLeft+ControlLeft',
     'feature.voice.input.device_id': null,
     'feature.voice.recognition.language': '',
@@ -1107,7 +1107,28 @@ export const DefaultPreferences: PreferenceSchemas = {
     'ui.marketplace.skill_sources': [],
     'ui.navbar.position': 'top',
     'ui.sidebar.favorites': [{ id: 'agents', type: 'app' }, { id: 'assistants', type: 'app' }, { id: 'translate', type: 'app' }, { id: 'paintings', type: 'app' }, { id: 'knowledge', type: 'app' }],
-    'ui.sidebar_shortcut': [{ id: 'sidebar-shortcut:core.app:agents', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'agents' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:assistants', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'assistants' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:scheduled_tasks', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'scheduled_tasks' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:translate', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'translate' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:paintings', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'paintings' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:knowledge', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'knowledge' } }, type: 'shortcut' }],
+    'ui.sidebar_shortcut': [
+      {
+        id: 'sidebar-shortcut:core.app:assistants',
+        target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'assistants' } },
+        type: 'shortcut'
+      },
+      {
+        id: 'sidebar-shortcut:core.app:translate',
+        target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'translate' } },
+        type: 'shortcut'
+      },
+      {
+        id: 'sidebar-shortcut:core.app:paintings',
+        target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'paintings' } },
+        type: 'shortcut'
+      },
+      {
+        id: 'sidebar-shortcut:core.app:knowledge',
+        target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'knowledge' } },
+        type: 'shortcut'
+      }
+    ],
     'ui.theme_mode': PreferenceTypes.ThemeMode.system,
     'ui.theme_user.code_font_family': '',
     'ui.theme_user.color_primary': '#00b96b',

@@ -13,6 +13,7 @@ import {
 } from '@cherrystudio/computer-use'
 import { loggerService } from '@logger'
 import { BaseService, Emitter, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
+import { DEBLOAT } from '@shared/debloat'
 import { computerUseAppIconSchema, type ComputerUseControl, type ControlStatus } from '@shared/ipc/schemas/computerUse'
 
 import { ComputerUseApproval, type ComputerUseAuthorization } from './ComputerUseApproval'
@@ -94,6 +95,7 @@ export class ComputerUseService extends BaseService {
   readonly onControlsChanged = this.changed.event
 
   protected onInit(): void {
+    if (DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS) return
     this.shutdown = new AbortController()
     this.registerDisposable(
       this.onControlsChanged(() => {

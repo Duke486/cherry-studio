@@ -11,6 +11,7 @@ import { buildAssistantCatalogTabs, useAssistantCatalogPresets } from '@renderer
 import { useBuiltinMcpCatalog } from '@renderer/hooks/useBuiltinMcpCatalog'
 import { openSettingsTab } from '@renderer/services/mainWindowNavigation'
 import type { MarketplaceResourceType, MarketplaceView } from '@renderer/types/marketplace'
+import { DEBLOAT } from '@shared/debloat'
 
 import { MarketplaceCategoryFilter } from './MarketplaceComponents'
 import { MARKETPLACE_CATEGORY_KEYS } from './marketplaceLabels'
@@ -22,21 +23,28 @@ import { RegistrySkillsCatalog } from './RegistrySkillsCatalog'
 import { SkillSubscriptionBar } from './SkillSubscriptionBar'
 import { useMarketplace } from './useMarketplace'
 
-const RESOURCE_TYPES = [
-  { id: 'all', label: 'common.all', icon: Layers },
-  { id: 'skill', label: 'marketplace.type.skill', icon: Sparkles },
-  { id: 'agent', label: 'marketplace.type.agent', icon: Bot },
-  { id: 'mcp', label: 'marketplace.type.mcp', icon: McpLogo }
-] as const
-const OVERVIEW_TYPES = ['skill', 'agent', 'mcp'] as const
+const RESOURCE_TYPES = (
+  [
+    { id: 'all', label: 'common.all', icon: Layers },
+    { id: 'skill', label: 'marketplace.type.skill', icon: Sparkles },
+    { id: 'agent', label: 'marketplace.type.agent', icon: Bot },
+    { id: 'mcp', label: 'marketplace.type.mcp', icon: McpLogo }
+  ] as const
+).filter((item) => !(DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS && (item.id === 'skill' || item.id === 'mcp')))
+const OVERVIEW_TYPES = (['skill', 'agent', 'mcp'] as const).filter(
+  (type) => !(DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS && (type === 'skill' || type === 'mcp'))
+)
 const marketplaceRoute = getRouteApi('/app/marketplace')
 
 export default function MarketplacePage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { mcpView, mcpProvider } = marketplaceRoute.useSearch()
-  const [selectedType, setSelectedType] = useState<MarketplaceView>('all')
-  const resourceType = mcpView || mcpProvider ? 'mcp' : selectedType
+  const [selectedType, setSelectedType] = useState<MarketplaceView>(
+    DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS ? 'agent' : 'all'
+  )
+  const resourceType =
+    !DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS && (mcpView || mcpProvider) ? 'mcp' : selectedType
   const [sourceId, setSourceId] = useState<string | null>(null)
   const [queries, setQueries] = useState<Record<MarketplaceView, string>>({
     all: '',
@@ -59,10 +67,12 @@ export default function MarketplacePage() {
   const skillSourceId = resourceType === 'skill' ? sourceId : null
   const registrySource = skillSourceId === 'skills.sh' || skillSourceId === 'claude-plugins.dev' ? skillSourceId : null
   const skills = useMarketplace(
-    registrySource ? null : skillSourceId,
-    !registrySource && (resourceType === 'all' || resourceType === 'skill')
+    DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS || registrySource ? null : skillSourceId,
+    !DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS && !registrySource && (resourceType === 'all' || resourceType === 'skill')
   )
-  const agents = useAgentCatalogPresets({ enabled: resourceType === 'all' || resourceType === 'agent' })
+  const agents = useAgentCatalogPresets({
+    enabled: !DEBLOAT.DISABLE_WORK_AGENT && (resourceType === 'all' || resourceType === 'agent')
+  })
   const skillCategories = useMemo(
     () => [...new Set((skills.catalog.data ?? []).map((skill) => skill.domain).filter(Boolean))],
     [skills.catalog.data]
@@ -73,7 +83,7 @@ export default function MarketplacePage() {
   })
   const mcp = useBuiltinMcpCatalog()
   const templates = useMemo(
-    () => buildMarketplaceTemplates(agents.items, assistants.presets, i18n.language),
+    () => buildMarketplaceTemplates(DEBLOAT.DISABLE_WORK_AGENT ? [] : agents.items, assistants.presets, i18n.language),
     [agents.items, assistants.presets, i18n.language]
   )
   const categories = useMemo(

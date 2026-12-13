@@ -26,6 +26,7 @@ import { useSidebarShortcuts } from '@renderer/hooks/useSidebarShortcuts'
 import { openSettingsTab } from '@renderer/services/mainWindowNavigation'
 import { toast } from '@renderer/services/toast'
 import { isMac } from '@renderer/utils/platform'
+import { DEBLOAT } from '@shared/debloat'
 
 import { HelpMenu } from '../layout/HelpMenu'
 import { AppUpdateButton } from '../layout/ShellTabBarActions'
@@ -116,7 +117,8 @@ export default function Sidebar({
   }, [layout])
 
   const avatar = useAvatar()
-  const showSubscribeDot = useCherryCloudSubscribeReminder()
+  const cloudSubscribeDot = useCherryCloudSubscribeReminder()
+  const showSubscribeDot = DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID ? false : cloudSubscribeDot
   const handleUserMenuOpenChange = useCallback(
     (open: boolean) => {
       setUserMenuOpen(open)
@@ -200,7 +202,9 @@ export default function Sidebar({
           onNotificationsOpen={() => {
             openingNotificationsRef.current = true
           }}>
-          <HelpMenu onFeedbackClick={handleOpenFeedback} runAfterClose={runAfterUserMenuClose} />
+          {DEBLOAT.DISABLE_TELEMETRY_AND_FEEDBACK ? null : (
+            <HelpMenu onFeedbackClick={handleOpenFeedback} runAfterClose={runAfterUserMenuClose} />
+          )}
         </UserAccountPanel>
       </DropdownMenuContent>
     ) : null
@@ -326,7 +330,10 @@ export default function Sidebar({
           </Tooltip>
         )
       : undefined,
-    userAction: layout === 'full' ? <AppUpdateButton placement="top" /> : undefined,
+    userAction:
+      !DEBLOAT.DISABLE_AUTO_UPDATE_AND_ABOUT_JUNK && layout === 'full' ? (
+        <AppUpdateButton placement="top" />
+      ) : undefined,
     renderUserTrigger: renderSidebarUserTrigger,
     onEntriesReorder: handleReorder
   }

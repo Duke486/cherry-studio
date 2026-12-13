@@ -13,6 +13,7 @@ import {
 } from '@renderer/components/SettingsPrimitives'
 import { useTheme } from '@renderer/hooks/useTheme'
 import { settingsFlatDividerClassName, settingsFlatGroupClassName } from '@renderer/pages/settings/settingsStyles'
+import { DEBLOAT } from '@shared/debloat'
 
 import { dataSettingsFirstGroupClassName } from './dataSettingsStyles'
 const ExportMenuOptions: FC = () => {
@@ -103,15 +104,19 @@ const ExportMenuOptions: FC = () => {
         </SettingRow>
         <SettingDivider className={settingsFlatDividerClassName} />
 
-        <SettingRow>
-          <SettingRowTitle>{t('settings.data.export_menu.yuque')}</SettingRowTitle>
-          <Switch
-            className="ml-auto"
-            checked={exportMenuOptions.yuque}
-            onCheckedChange={(checked) => handleToggleOption('yuque', checked)}
-          />
-        </SettingRow>
-        <SettingDivider className={settingsFlatDividerClassName} />
+        {!DEBLOAT.DISABLE_YUQUE && (
+          <>
+            <SettingRow>
+              <SettingRowTitle>{t('settings.data.export_menu.yuque')}</SettingRowTitle>
+              <Switch
+                className="ml-auto"
+                checked={exportMenuOptions.yuque}
+                onCheckedChange={(checked) => handleToggleOption('yuque', checked)}
+              />
+            </SettingRow>
+            <SettingDivider className={settingsFlatDividerClassName} />
+          </>
+        )}
 
         <SettingRow>
           <SettingRowTitle>{t('settings.data.export_menu.obsidian')}</SettingRowTitle>

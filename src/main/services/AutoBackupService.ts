@@ -3,6 +3,7 @@ import path from 'node:path'
 import { application } from '@application'
 import { loggerService } from '@logger'
 import { BaseService, DependsOn, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
+import { DEBLOAT } from '@shared/debloat'
 import { logFailure } from '@main/core/logger/logFailure'
 import { WindowType } from '@main/core/window/types'
 import { publishBackupResult } from '@main/services/backupNotifications'
@@ -157,6 +158,7 @@ export class AutoBackupService extends BaseService {
   }
 
   private restartSchedule(type: AutoBackupType, mode: ScheduleMode): void {
+    if (DEBLOAT.DISABLE_NUTSTORE && type === 'nutstore') return
     const state = this.schedules[type]
     state.generation++
     state.retryCount = 0

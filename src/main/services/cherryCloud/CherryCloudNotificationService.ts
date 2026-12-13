@@ -5,6 +5,7 @@ import { loggerService } from '@logger'
 import { BaseService, DependsOn, type Disposable, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
 import { t } from '@main/i18n'
 import { desktopRegionService } from '@main/services/DesktopRegionService'
+import { DEBLOAT } from '@shared/debloat'
 import type { CherryCloudStatus } from '@shared/ipc/schemas/cherryCloud'
 
 import {
@@ -144,6 +145,7 @@ export class CherryCloudNotificationService extends BaseService {
   private active = false
 
   protected async onInit(): Promise<void> {
+    if (DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID) return
     const cloud = application.get('CherryCloudService')
     this.registerDisposable(cloud.onStatusChanged((status) => this.follow(status)))
     this.registerDisposable(() => this.disconnect())

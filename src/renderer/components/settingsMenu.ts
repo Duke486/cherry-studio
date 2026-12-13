@@ -35,6 +35,7 @@ import { createElement } from 'react'
 import { GatewayIcon } from '@renderer/components/icons/GatewayIcon'
 import { McpLogo } from '@renderer/components/icons/SvgIcon'
 import { parseAppRouteUrl } from '@renderer/utils/appRouteUrl'
+import { DEBLOAT_HIDDEN_SETTINGS_ROUTES } from '@shared/debloat'
 import { isSettingsPath } from '@shared/data/types/settingsPath'
 
 /** Resolve the section label without changing the default settings tab title. */
@@ -69,7 +70,7 @@ export const BUILTIN_TOOLS_GROUP_KEY = 'settings.menuGroups.builtinTools'
  * Adding a settings section requires registering it here, which also makes its
  * title searchable — the settings search baseline is structural, not manual.
  */
-export const settingsMenu: readonly SettingsMenuEntry[] = [
+const ALL_SETTINGS_MENU: readonly SettingsMenuEntry[] = [
   { route: '/settings/profile', titleKey: 'settings.profile.title', icon: createElement(UserRound) },
   { route: '/settings/provider', titleKey: 'settings.provider.title', icon: createElement(Cloud) },
   {
@@ -237,3 +238,7 @@ export const settingsMenu: readonly SettingsMenuEntry[] = [
     groupKey: 'settings.menuGroups.system'
   }
 ]
+
+export const settingsMenu: readonly SettingsMenuEntry[] = ALL_SETTINGS_MENU.filter(
+  (entry) => !DEBLOAT_HIDDEN_SETTINGS_ROUTES.has(entry.route)
+)

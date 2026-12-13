@@ -6,6 +6,7 @@ import { browserHistoryService } from '@data/services/BrowserHistoryService'
 import { topicService } from '@data/services/TopicService'
 import { loggerService } from '@logger'
 import { BaseService, DependsOn, Injectable, LifecycleState, Phase, ServicePhase } from '@main/core/lifecycle'
+import { DEBLOAT } from '@shared/debloat'
 import { sanitizeRemoteUrl } from '@main/utils/remoteUrlSafety'
 import { isDataApiNotFoundError } from '@shared/data/api/errors'
 import type { BrowserImportOptions, BrowserImportResult } from '@shared/ipc/schemas/browserImport'
@@ -59,6 +60,7 @@ export class BrowserSessionService extends BaseService {
   private readonly sessions = new Map<number, SessionEntry>()
 
   protected onInit(): void {
+    if (DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS) return
     this.shutdown = new AbortController()
     const guests = new Map<Electron.WebContents, () => void>()
     const ordinary = session.fromPartition(getWebviewPartition(WebviewSecurityProfile.AgentBrowser))

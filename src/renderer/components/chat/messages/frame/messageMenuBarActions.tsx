@@ -32,6 +32,7 @@ import EditIcon from '@renderer/components/icons/EditIcon'
 import RefreshIcon from '@renderer/components/icons/RefreshIcon'
 import { messageProjectionService } from '@renderer/services/aiTransport'
 import { readMessageAloud } from '@renderer/services/voice'
+import { DEBLOAT } from '@shared/debloat'
 import type { MessageExportView } from '@renderer/types/messageExport'
 import { formatErrorMessageWithPrefix } from '@renderer/utils/error'
 import { removeSpecialCharactersForFileName } from '@renderer/utils/file'
@@ -429,7 +430,11 @@ registerToolbarAction({
   icon: <Volume2 className="size-4.5" strokeWidth={1.75} />,
   availability: ({ isAssistantMessage, isProcessing, message, messageParts }) => {
     const visible =
-      isAssistantMessage && message.status === 'success' && !isProcessing && hasTextParts(readLiveParts(messageParts))
+      !DEBLOAT.DISABLE_VOICE &&
+      isAssistantMessage &&
+      message.status === 'success' &&
+      !isProcessing &&
+      hasTextParts(readLiveParts(messageParts))
     return { visible, enabled: visible }
   }
 })

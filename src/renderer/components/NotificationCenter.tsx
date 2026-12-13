@@ -10,6 +10,7 @@ import { useAppUpdateState } from '@renderer/hooks/useAppUpdateState'
 import { ipcApi, useIpcOn } from '@renderer/ipc'
 import { toast } from '@renderer/services/toast'
 import type { NotificationRecord } from '@shared/data/types/notification'
+import { DEBLOAT } from '@shared/debloat'
 
 import AnnouncementMarkdown from './AnnouncementMarkdown'
 import NotificationAnnouncement from './NotificationAnnouncement'
@@ -246,11 +247,14 @@ function NotificationList({
     if (requestedId) void refetchRequested()
   })
   const requestedRecord = !requestedError && requestedId && requested?.id === requestedId ? requested : undefined
-  const visibleItems = requestedRecord
+  const rawVisibleItems = requestedRecord
     ? [...items.filter((item) => item.id !== requestedId), requestedRecord].sort(
         (a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id)
       )
     : items
+  const visibleItems = DEBLOAT.DISABLE_NOTIFICATION_ADS
+    ? rawVisibleItems.filter((item) => item.category !== 'official' && item.target?.kind !== 'announcement')
+    : rawVisibleItems
   const listRef = useRef<HTMLUListElement>(null)
   useEffect(() => {
     if (requestedRecord) listRef.current?.querySelector('[data-requested="true"]')?.scrollIntoView({ block: 'nearest' })

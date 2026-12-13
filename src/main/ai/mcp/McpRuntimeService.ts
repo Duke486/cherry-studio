@@ -1,5 +1,7 @@
 import crypto from 'node:crypto'
 
+import { DEBLOAT } from '@shared/debloat'
+
 import {
   isInputRequiredResult,
   SdkError,
@@ -262,6 +264,7 @@ export class McpRuntimeService extends BaseService {
   private readonly resourceObservers = new Map<string, () => Promise<void>>()
 
   protected async onInit(): Promise<void> {
+    if (DEBLOAT.DISABLE_AGENT_ECOSYSTEM_TOOLS) return
     this.stopping = false
     this.registerDisposable(
       mcpServerService.onChanged((serverId) => {

@@ -8,6 +8,7 @@ import { notifyDataApiDataChange } from '@main/data/dataApiDataChange'
 import { modelService } from '@main/data/services/ModelService'
 import { providerService } from '@main/data/services/ProviderService'
 import { parseUniqueModelId } from '@shared/data/types/model'
+import { DEBLOAT } from '@shared/debloat'
 import { SystemProviderIds } from '@shared/utils/systemProviderId'
 
 const logger = loggerService.withContext('CherryInModelSyncService')
@@ -21,6 +22,7 @@ export class CherryInModelSyncService extends BaseService {
   private stopped = false
 
   protected onReady(): void {
+    if (DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID) return
     this.stopped = false
     const initial = setTimeout(() => {
       void this.check()
@@ -36,6 +38,7 @@ export class CherryInModelSyncService extends BaseService {
   }
 
   public async check(): Promise<void> {
+    if (DEBLOAT.DISABLE_CHERRY_ACCOUNT_AND_PAID) return
     if (this.stopped || this.controller) return
 
     try {
