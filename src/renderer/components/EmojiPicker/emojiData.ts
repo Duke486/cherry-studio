@@ -1,14 +1,4 @@
-import dataDE from 'emoji-picker-element-data/de/cldr/data.json?url'
-import dataEN from 'emoji-picker-element-data/en/cldr/data.json?url'
-import dataES from 'emoji-picker-element-data/es/cldr/data.json?url'
-import dataFR from 'emoji-picker-element-data/fr/cldr/data.json?url'
-import dataIT from 'emoji-picker-element-data/it/cldr/data.json?url'
-import dataJA from 'emoji-picker-element-data/ja/cldr/data.json?url'
-import dataKO from 'emoji-picker-element-data/ko/cldr/data.json?url'
-import dataPL from 'emoji-picker-element-data/pl/cldr/data.json?url'
-import dataPT from 'emoji-picker-element-data/pt/cldr/data.json?url'
-import dataRU from 'emoji-picker-element-data/ru/cldr/data.json?url'
-import dataZH_HANT from 'emoji-picker-element-data/zh-hant/cldr/data.json?url'
+// Debloat fork: ship only the Simplified Chinese Emoji CLDR dataset (~420 KB instead of 12 locales / 5.2 MB).
 import dataZH from 'emoji-picker-element-data/zh/cldr/data.json?url'
 import { Categories, type Props as EmojiPickerReactProps } from 'emoji-picker-react'
 
@@ -32,24 +22,24 @@ export interface EmojiRecord {
 }
 
 const DATA_URL_MAP: Record<LanguageVarious, string> = {
-  'en-US': dataEN,
+  'en-US': dataZH,
   'zh-CN': dataZH,
-  'zh-TW': dataZH_HANT,
-  'cs-CZ': dataEN,
-  'de-DE': dataDE,
-  'el-GR': dataEN,
-  'es-ES': dataES,
-  'fr-FR': dataFR,
-  'it-IT': dataIT,
-  'ja-JP': dataJA,
-  'ko-KR': dataKO,
-  'pl-PL': dataPL,
-  'pt-PT': dataPT,
-  'ro-RO': dataEN,
-  'ru-RU': dataRU,
-  'th-TH': dataEN,
-  'vi-VN': dataEN,
-  'tr-TR': dataEN
+  'zh-TW': dataZH,
+  'cs-CZ': dataZH,
+  'de-DE': dataZH,
+  'el-GR': dataZH,
+  'es-ES': dataZH,
+  'fr-FR': dataZH,
+  'it-IT': dataZH,
+  'ja-JP': dataZH,
+  'ko-KR': dataZH,
+  'pl-PL': dataZH,
+  'pt-PT': dataZH,
+  'ro-RO': dataZH,
+  'ru-RU': dataZH,
+  'th-TH': dataZH,
+  'vi-VN': dataZH,
+  'tr-TR': dataZH
 }
 
 const GROUP_TO_CATEGORY: Partial<Record<number, Categories>> = {
@@ -134,12 +124,6 @@ const loadEmojiDataUrl = (url: string): Promise<EmojiData> => {
 }
 
 export const loadEmojiData = async (locale: LanguageVarious): Promise<EmojiData> => {
-  const url = DATA_URL_MAP[locale]
-
-  try {
-    return await loadEmojiDataUrl(url)
-  } catch (error) {
-    if (url === dataEN) throw error
-    return loadEmojiDataUrl(dataEN)
-  }
+  const url = DATA_URL_MAP[locale] ?? dataZH
+  return await loadEmojiDataUrl(url)
 }

@@ -238,15 +238,40 @@ const CURSOR_SDK_NATIVE_PACKAGES = [
   '@cursor/sdk-win32-x64'
 ]
 
+const KOFFI_NATIVE_PACKAGES = [
+  '@koromix/koffi-android-arm64',
+  '@koromix/koffi-android-x64',
+  '@koromix/koffi-darwin-arm64',
+  '@koromix/koffi-darwin-x64',
+  '@koromix/koffi-freebsd-arm64',
+  '@koromix/koffi-freebsd-ia32',
+  '@koromix/koffi-freebsd-x64',
+  '@koromix/koffi-linux-arm',
+  '@koromix/koffi-linux-arm64',
+  '@koromix/koffi-linux-ia32',
+  '@koromix/koffi-linux-loong64',
+  '@koromix/koffi-linux-ppc64',
+  '@koromix/koffi-linux-riscv64',
+  '@koromix/koffi-linux-x64',
+  '@koromix/koffi-openbsd-arm64',
+  '@koromix/koffi-openbsd-ia32',
+  '@koromix/koffi-openbsd-x64',
+  '@koromix/koffi-win32-arm64',
+  '@koromix/koffi-win32-ia32',
+  '@koromix/koffi-win32-x64'
+]
+
 const getNativeModuleFilters = (platform, arch) => {
   const keptPackages = keepPackages(platform, arch)
   const keptCursorSdkPackage =
     platform === 'win32' && arch === 'arm64' ? '@cursor/sdk-win32-x64' : `@cursor/sdk-${platform}-${arch}`
+  const keptKoffiPackage = `@koromix/koffi-${platform}-${arch}`
   return [
     ...packages.filter((name) => !keptPackages.includes(name)).map((name) => `!**/node_modules/${name}/**`),
     ...CURSOR_SDK_NATIVE_PACKAGES.filter((name) => name !== keptCursorSdkPackage).map(
       (name) => `!**/node_modules/${name}/**`
     ),
+    ...KOFFI_NATIVE_PACKAGES.filter((name) => name !== keptKoffiPackage).map((name) => `!**/node_modules/${name}/**`),
     `!**/node_modules/better-sqlite3/prebuilds/!(${platform}-${arch}.node)`,
     `!**/node_modules/selection-hook/prebuilds/!(${platform}-${arch})/**`,
     `!**/node_modules/node-pty/prebuilds/!(${platform}-${arch})/**`,
@@ -265,12 +290,9 @@ exports.default = async function (context) {
   buildExternalApp({ platform, arch, packaging: true })
   assertPrebuiltPackages(platform, arch)
 
-  console.log(`Downloading bundled binaries for ${platform}-${arch}...`)
-  execSync(`node "${path.join(__dirname, '../download-binaries.js')}" ${platform} ${arch} --packaging`, {
-    stdio: 'inherit'
-  })
-  // Fail the build rather than ship a half-empty resources/binaries/<platform>.
-  require('../download-binaries').verifyBundledBinaries(platform, arch)
+  // Debloat fork: skip downloading & bundling 368 MB of external CLI binaries
+  // (mise, bun, uv, rg, MinGit). Local tools resolve via system PATH instead.
+  console.log(`Skipping bundled CLI binaries download for ${platform}-${arch} (debloat fork)`)
 
   const excludePackages = async (packagesToExclude) => {
     // 从项目根目录的 electron-builder.yml 读取 files 配置，避免多次覆盖配置导致出错

@@ -43,6 +43,8 @@ export interface DebloatConfig {
   readonly DISABLE_MINI_APPS: boolean
   /** Disable Notes app, composer note references/mentions, and save-to-notes actions */
   readonly DISABLE_NOTES: boolean
+  /** Disable extracting/shipping bundled CLI binaries (bun, mise, uv, rg, MinGit); rely on system PATH */
+  readonly DISABLE_BUNDLED_CLI_BINARIES: boolean
 }
 
 export const DEBLOAT: DebloatConfig = {
@@ -61,7 +63,8 @@ export const DEBLOAT: DebloatConfig = {
   ENABLE_MODEL_SELECTOR_ALL_VIEW: true,
   DISABLE_MARKETPLACE_AND_PRESETS: true,
   DISABLE_MINI_APPS: true,
-  DISABLE_NOTES: true
+  DISABLE_NOTES: true,
+  DISABLE_BUNDLED_CLI_BINARIES: true
 }
 
 /** Provider IDs stripped from provider lists, onboarding, and sync */

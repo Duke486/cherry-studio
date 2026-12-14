@@ -18,10 +18,17 @@ This fork is a physically stripped, privacy-first **Windows x64** build of Cherr
 - `resources/skills/` (47 files: `office-transform`, `skill-creator`)
 - `resources/builtin-mini-apps/`
 - `resources/cherry-studio/release-history.json` (slimmed from 444 KB → minimal 1-entry stub, excluded from packaged `resources/`)
-- `scripts/packaging/before-pack.js`: skipped `prepareSystemSpeechHelper` (`cherry-system-speech.exe`) and `buildSelectionPanel`, removed `node-screenshots-*`
+- `scripts/packaging/before-pack.js`: skipped `prepareSystemSpeechHelper` (`cherry-system-speech.exe`), `buildSelectionPanel`, and `download-binaries.js` / `verifyBundledBinaries` (stopped bundling ~368 MB raw / 111 MB packed of `bun.exe`, `mise.exe`, `uv.exe`, `rg.exe`, and `MinGit`; `BinaryManager.extractBundledBinaries()` gated by `DEBLOAT.DISABLE_BUNDLED_CLI_BINARIES`, keeping `external-app.node` and falling back to system `PATH`), removed `node-screenshots-*`
 - `scripts/packaging/after-pack.js`: skipped `installComputerUseRuntime` (`open-computer-use.exe`)
-- `electron-builder.yml`: removed `publish: releases.cherry-ai.com`, removed `voice-audio/NOTICE.txt`, excluded dead packages from `app.asar`:
-  - `selection-hook`, `node-screenshots`, `node-screenshots-*`, `@sentry/*`, `sherpa-onnx-node`, `@cherrystudio/computer-use*`, `@cherrystudio/analytics-client`, `@cherrystudio/system-speech`, `@cherryinternal/*`, `@larksuiteoapi/*`
+- `src/main/ai/channels/channelAdapterLoader.ts`: hollowed to throw disabled error (prevents Vite from bundling `FeishuAdapter` 4.3 MB, `TelegramAdapter`, Discord/Slack/QQ/DingTalk/WeCom/WeChat SDKs into `out/main/`)
+- `electron-builder.yml`: removed `publish: releases.cherry-ai.com`, removed `voice-audio/NOTICE.txt`, set `compression: maximum` & `nsis.differentialPackage: false`, trimmed `electronLanguages` to Simplified Chinese only (`zh-CN` / macOS `zh_CN`), removed disabled `mac.extraFiles` (`cherry-system-speech`), deduplicated `migrations/` & `out/pi-acp/` from `app.asar`, excluded Drizzle `meta/*_snapshot.json` (~9.6 MB) from `extraResources`, dynamically filtered non-target `@koromix/koffi-*` & `node-mac-permissions` in `before-pack.js`, and excluded dead/cross-platform packages from `app.asar` & `asarUnpack`:
+  - `selection-hook`, `node-screenshots`, `node-screenshots-*`, `@sentry/*`, `sherpa-onnx-node`, `@cherrystudio/computer-use*`, `@cherrystudio/analytics-client`, `@cherrystudio/system-speech`, `@cherryinternal/*`, `@larksuiteoapi/*`, `@microsoft/mxc-sdk*` (117 MB raw cross-platform sandbox), `@techstark/opencv-js`, `ppu-ocv`, `ebml`, `ts-ebml` (voice-only WebM decoder, 4.7 MB raw), disabled voice utility-process entries, `resources/data/painting-templates/locales/en-us.json`, and bundled CLI binaries under `resources/binaries/`
+- **Simplified Chinese-only UI & Emoji Data**:
+  - `src/renderer/i18n/resolver.ts`, `src/renderer/i18n/languages.ts`, `src/main/i18n/resolver.ts`, `src/shared/utils/languages.ts`: load only `zh-cn.json` & `dayjs/locale/zh-cn` (drops 17 renderer + 17 main locale bundles, ~11.3 MB raw; source JSON files left untouched to avoid upstream merge conflicts)
+  - `src/renderer/components/EmojiPicker/emojiData.ts`: load only `emoji-picker-element-data/zh/cldr/data.json?url` (drops 11 non-Chinese CLDR JSON packs, ~4.8 MB raw)
+- **Bloated Promo & Icon Assets Replaced**:
+  - `src/renderer/pages/settings/DeviceConnectionsSettings/MobileAppShowcase.tsx`: dropped 1.56 MB of promotional PNG slides (`mobile-image/agent/chat.png`, `scan-en.webp`), keeping only `scan-zh.webp` (27 KB)
+  - `packages/ui/src/components/icons/providers/dangbei/{dark,light}.tsx` & `packages/ui/icons/providers/{dark,light}/dangbei.svg`: replaced 1.38 MB base64-PNG-in-SVG icons with minimal vector SVG
 
 ### B. Dead Windows, Preloads, Pages & Components Physically Deleted (480+ Files)
 - **Electron Windows** (deleted + removed from `electron.vite.config.ts` `RENDERER_AUX_INPUTS`):

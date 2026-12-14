@@ -43,6 +43,7 @@ import {
   validateBinaryToolDefinition
 } from '@shared/data/presets/binaryTools'
 import { CODE_CLI_TOOL_PRESETS, CODE_CLI_TOOL_PRESET_BY_EXECUTABLE } from '@shared/data/presets/codeCliTools'
+import { DEBLOAT } from '@shared/debloat'
 import type {
   BinaryApplication,
   BinaryAvailability,
@@ -1045,6 +1046,9 @@ export class BinaryManager extends BaseService {
   }
 
   private async extractBundledBinaries(): Promise<void> {
+    if (DEBLOAT.DISABLE_BUNDLED_CLI_BINARIES) {
+      return
+    }
     const platformKey = `${process.platform}-${process.arch}`
     const bundledDir = path.join(application.getPath('app.root.resources.binaries'), platformKey)
     const binDir = application.getPath('cherry.bin')

@@ -1,15 +1,9 @@
 appId: com.kangfenmao.CherryStudio
 productName: Cherry Studio
+compression: maximum
 electronLanguages:
   - zh-CN
-  - zh-TW
-  - en-US
-  - ja # macOS/linux/win
-  - ru # macOS/linux/win
   - zh_CN # for macOS
-  - zh_TW # for macOS
-  - en # for macOS
-  - de
 directories:
   buildResources: build
 
@@ -91,9 +85,30 @@ files:
   - "!**/node_modules/@cherrystudio/system-speech/**"
   - "!**/node_modules/@cherryinternal/**"
   - "!**/node_modules/@larksuiteoapi/**"
+  # Debloat fork (Windows x64 / macOS arm64): drop cross-platform MXC sandbox (117 MB raw),
+  # ghost opencv-js dependency, duplicate app.asar copies of extraResources, and disabled voice entries.
+  # Cross-arch koffi and macOS-only node-mac-permissions are dynamically filtered in before-pack.js.
+  - "!**/node_modules/@microsoft/mxc-sdk/**"
+  - "!**/node_modules/@microsoft/mxc-sdk-*/**"
+  - "!**/node_modules/@techstark/opencv-js/**"
+  - "!**/node_modules/ppu-ocv/**"
+  - "!**/node_modules/ebml/**"
+  - "!**/node_modules/ts-ebml/**"
+  - "!migrations/**"
+  - "!out/pi-acp/**"
+  - "!out/utility-process/{voice-audio,inference-asr,inference-tts}.js"
+  - "!stryker.conf.mjs"
+  - "!vitest.stryker.config.mts"
+  - "!tsconfig.e2e.json"
   - "resources/**/*" # include all files in resources, and unpack them from asar for runtime access
   - "!resources/devtools/**" # dev-only extensions are loaded from source in development
   - "!resources/cherry-studio/release-history.json"
+  - "!resources/data/painting-templates/locales/en-us.json"
+  # Keep only external-app.node under resources/binaries/; never bundle 368 MB of external CLI toolchains.
+  - "!resources/binaries/*/git/**"
+  - "!resources/binaries/*/{mise,mise-shim,bun,uv,uvx,rg}"
+  - "!resources/binaries/*/{mise,mise-shim,bun,uv,uvx,rg}.exe"
+  - "!resources/binaries/*/.*-version"
 asarUnpack:
   - "**/node_modules/@node-datachannel/*/**"
   - resources/**
@@ -107,14 +122,13 @@ asarUnpack:
   - "node_modules/semver/**"
   - "node_modules/node-pty/**"
   - "node_modules/koffi/**"
-  - "node_modules/@microsoft/mxc-sdk/**"
   - "node_modules/@koromix/koffi-*/**"
   - "node_modules/yaml/**"
   - "node_modules/@silvia-odwyer/photon-node/**" # pi SDK WASM dep: photon_rs.js does fs.readFileSync(__dirname/photon_rs_bg.wasm)
   - "node_modules/@aiany/sqlite-vec-*/**" # sqlite-vec extension (.dylib/.so/.dll) is dlopen'd at runtime — must live on disk
   - "node_modules/@node-rs/xxhash-*/**" # native N-API binary must be unpacked for runtime loading
   - "node_modules/@firecrawl/anydoc-*/**" # native N-API binary must be unpacked for runtime loading
-  - "node_modules/node-mac-permissions/**" # native N-API binary must be unpacked for runtime loading
+  - "node_modules/node-mac-permissions/**" # native N-API binary must be unpacked for runtime loading (macOS only; filtered out on Windows by before-pack.js)
 extraResources:
   - from: "out/pi-acp"
     to: "pi-acp"
@@ -122,6 +136,9 @@ extraResources:
     to: "licenses/ui"
   - from: "migrations/sqlite-drizzle"
     to: "migrations/sqlite-drizzle"
+    filter:
+      - "**/*"
+      - "!meta/*_snapshot.json"
   - from: "packages/provider-registry/data"
     to: "provider-registry"
   - from: "node_modules/pdfjs-dist/cmaps"
@@ -155,7 +172,7 @@ nsis:
   oneClick: false
   include: build/nsis-installer.nsh
   buildUniversalInstaller: false
-  differentialPackage: true
+  differentialPackage: false
 portable:
   artifactName: ${productName}-${version}-${arch}-portable.${ext}
   buildUniversalInstaller: false
@@ -165,11 +182,7 @@ mac:
   # Keep unchanged renderer assets reusable across macOS ZIP updates.
   asarUnpack:
     - "out/renderer/assets/*.{wasm,ttf,woff,woff2}"
-    - "node_modules/@techstark/opencv-js/dist/opencv.js"
     - "node_modules/tesseract.js-core/*.wasm"
-  extraFiles:
-    - from: native/system-speech/dist/native/darwin-${arch}/cherry-system-speech
-      to: Helpers/cherry-system-speech
   entitlementsInherit: build/entitlements.mac.plist
   sign: scripts/packaging/mac-sign.js
   notarize: false
