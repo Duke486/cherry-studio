@@ -43,4 +43,4 @@ export const languageNativeNameMap: Record<LanguageVarious, string> = {
   'it-IT': 'Italiano'
 }
 
-export const defaultLanguage: LanguageVarious = 'zh-CN'
+export const defaultLanguage = 'zh-CN'
