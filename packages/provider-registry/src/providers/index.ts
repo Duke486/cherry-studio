@@ -15,6 +15,7 @@ import p_comfyui from './comfyui'
 import p_commandcode from './commandcode'
 import p_copilot from './copilot'
 import p_dashscope from './dashscope'
+import p_deepinfra from './deepinfra'
 import p_deepseek from './deepseek'
 import p_dmxapi from './dmxapi'
 import p_doubao from './doubao'
@@ -118,6 +119,7 @@ export const PROVIDERS: Provider[] = [
   p_groq,
   p_together,
   p_fireworks,
+  p_deepinfra,
   p_nvidia,
   p_grok,
   p_mistral,
