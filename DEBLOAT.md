@@ -3,7 +3,7 @@
 This fork is a physically stripped, privacy-first **Windows x64** build of Cherry Studio.
 
 - **Upstream Repository**: `https://github.com/CherryHQ/cherry-studio`
-- **Current Upstream Base (`UPSTREAM_BASE`)**: `17311fd3` (`v2.2.8`)
+- **Current Upstream Base (`UPSTREAM_BASE`)**: `ccf4f888f` (`v2.2.9+`)
 - **Central Feature Flags**: `src/shared/debloat.ts`
 
 > **Update Strategy**: Instead of `git merge upstream/main` (which re-introduces deleted bloat and creates huge delete/modify conflicts), inspect the upstream diff from `UPSTREAM_BASE` to `upstream/main`, ignore all commits touching stripped modules, selectively port only desired fixes/features, and bump `UPSTREAM_BASE` above.
@@ -95,9 +95,9 @@ git remote add upstream https://github.com/CherryHQ/cherry-studio.git
 # 2. Fetch upstream WITHOUT merging
 git fetch upstream main --tags
 
-# 3. Inspect what changed since our UPSTREAM_BASE (currently 17311fd3)
-git log 17311fd3..upstream/main --oneline
-git diff 17311fd3..upstream/main --stat
+# 3. Inspect what changed since our UPSTREAM_BASE (currently ccf4f888f)
+git log ccf4f888f..upstream/main --oneline
+git diff ccf4f888f..upstream/main --stat
 ```
 
 ### Selective Porting Rules

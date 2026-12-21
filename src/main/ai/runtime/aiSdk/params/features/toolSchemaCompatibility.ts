@@ -24,8 +24,9 @@
  * Native Gemini drops tools with untyped array items: no safe type can be inferred.
  * It drops `propertyNames` / `additionalProperties`, absent from its proto (#20939).
  *
- * Chat completions normalizes incompatible enums and drops `propertyNames` for
- * recognizable Gemini raw model identities; opaque upstream aliases stay unrecognized.
+ * Chat completions normalizes incompatible enums and `const` values, and drops
+ * `propertyNames`, for recognizable Gemini raw model identities; opaque upstream
+ * aliases stay unrecognized.
  *
  * Model recognition is a heuristic, not proof of endpoint schema support.
  * Removal intentionally relaxes key constraints instead of converting them losslessly.
@@ -327,6 +328,31 @@ function isGeminiCompatibleEnum(node: JSONSchema7): boolean {
 }
 
 /**
+ * Gemini's Schema proto has no `const` field (issue #29266). Convert a
+ * compatible string `const` to a single-value `enum`; otherwise drop `const`
+ * and keep the required value in the description.
+ */
+function normalizeChatGeminiConst(node: JSONSchema7): JSONSchema7 {
+  if (!Object.hasOwn(node, 'const')) return node
+  const { const: constant, ...rest } = node
+  if (constant === undefined) return rest
+  if (
+    rest.enum === undefined &&
+    typeof constant === 'string' &&
+    !rest.$ref &&
+    !rest.anyOf &&
+    !rest.allOf &&
+    !rest.oneOf
+  ) {
+    const asEnum: JSONSchema7 = { ...rest, enum: [constant] }
+    if (isGeminiCompatibleEnum(asEnum)) return asEnum
+  }
+  const described = describeEnum(node)
+  const inferredType = node.type === undefined ? (constant === null ? 'null' : uniformEnumType([constant])) : undefined
+  return inferredType && described.type === 'string' ? { ...described, type: inferredType } : described
+}
+
+/**
  * Gemini's Schema proto requires a concrete `type` — a draft-07 type array
  * (third-party MCP servers advertise nullable scalars as
  * `type: ["number", "null"]`) reaches `convertJSONSchemaToOpenAPISchema`, which
@@ -604,7 +630,7 @@ function normalizeToolSchemas(params: LanguageModelV3CallOptions, scope: Request
     if (isGeminiEndpoint || isChatGeminiModel) {
       inputSchema = mapSchemas(inputSchema, (node) => {
         const normalized = normalizeGeminiEnum(node, isGeminiEndpoint)
-        return isGeminiEndpoint ? expandTypeArrays(normalized) : normalized
+        return isGeminiEndpoint ? expandTypeArrays(normalized) : normalizeChatGeminiConst(normalized)
       })
     }
     if (isGeminiEndpoint) {
